@@ -1,0 +1,321 @@
+.projects-container {
+    display: flex;
+    flex-direction: column;
+    background-color: rgb(15, 13, 21);
+    color: white;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.insurance-website {
+    display: flex;
+    margin-left: 10px;
+    margin-right: 10px;
+    border: 0px solid white;
+    border-bottom: 1px solid white;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: border 0.4s ease, opacity 0.8s ease, transform 0.8s ease;
+    opacity: 0;
+    transform: scale(0.5);
+    
+}
+
+.insurance-website.animate {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.insurance-website:hover {
+    border: 10px solid white;
+
+
+}
+
+.eaglify-img {
+    border-radius: 30px;
+    margin: 10px;
+    width: 40%;
+    height: auto;
+
+
+}
+
+.insurance-website h3 {
+    font-size: 2.5rem;
+    /* Bigger heading */
+    margin-bottom: 1rem;
+
+}
+
+.insurance-website p {
+    font-size: 1.5rem;
+    /* Bigger bullet list text */
+    line-height: 1.6;
+    padding-left: 1.2rem;
+    /* Indent bullets */
+}
+
+.restroom-mobile {
+    display: flex;
+    margin-top: 40px;
+    margin-left: 10px;
+    margin-right: 10px;
+    border: 0px solid white;
+    border-bottom: 1px solid white;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: border 0.4s ease, opacity 0.8s ease, transform 0.8s ease;
+    opacity: 0;
+    transform: scale(0.5);
+
+}
+
+.restroom-mobile.animate {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.restroom-img {
+    border-radius: 30px;
+    margin: 10px;
+    width: 26%;
+    height: auto;
+}
+
+.restroom-mobile:hover {
+    border: 10px solid white;
+
+}
+
+.restroom-mobile h3 {
+    font-size: 2.5rem;
+    /* Bigger heading */
+    margin-bottom: 1rem;
+
+}
+
+.restroom-mobile p {
+    font-size: 1.5rem;
+    /* Bigger bullet list text */
+    line-height: 1.6;
+    padding-left: 1.2rem;
+    /* Indent bullets */
+}
+
+.dailyPenny-website {
+    display: flex;
+    margin-top: 40px;
+    margin-left: 10px;
+    margin-right: 10px;
+    border: 0px solid white;
+    border-bottom: 1px solid white;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: border 0.4s ease, opacity 0.8s ease, transform 0.8s ease;
+    opacity: 0;
+    transform: scale(0.5);
+
+}
+
+.dailyPenny-website.animate {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.dailyPenny-img {
+    border-radius: 30px;
+    margin: 10px;
+    width: 26%;
+    height: auto;
+}
+
+.dailyPenny-website:hover {
+    border: 10px solid white;
+
+}
+
+.dailyPenny-website h3 {
+    font-size: 2.5rem;
+    /* Bigger heading */
+    margin-bottom: 1rem;
+
+}
+
+.dailyPenny-website p {
+    font-size: 1.5rem;
+    /* Bigger bullet list text */
+    line-height: 1.6;
+    padding-left: 1.2rem;
+    /* Indent bullets */
+}
+
+.portfolio-website {
+    display: flex;
+    margin-top: 40px;
+    margin-left: 10px;
+    margin-right: 10px;
+    margin-bottom: 40px;
+    border: 0px solid white;
+    border-bottom: 1px solid white;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: border 0.4s ease, opacity 0.8s ease, transform 0.8s ease;
+    opacity: 0;
+    transform: scale(0.5);
+
+}
+
+.portfolio-website.animate {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.portfolio-website:hover {
+    border: 10px solid white;
+
+
+}
+
+.portfolio-img {
+    border-radius: 30px;
+    margin: 10px;
+    width: 26%;
+    height: auto;
+
+
+}
+
+.portfolio-website h3 {
+    font-size: 2.5rem;
+    /* Bigger heading */
+    margin-bottom: 1rem;
+
+}
+
+.portfolio-website p {
+    font-size: 1.5rem;
+    /* Bigger bullet list text */
+    line-height: 1.6;
+    padding-left: 1.2rem;
+    /* Indent bullets */
+}
+
+
+@media (max-width: 600px) {
+    .insurance-website {
+        flex-direction: column;
+
+
+    }
+
+    .eaglify-img {
+        width: 80%;
+        /* bigger image, centered */
+        margin: 0 auto 20px;
+        /* center image with margin below */
+        margin-top: 10px;
+    }
+
+    .insurance-website p {
+        padding-left: 0;
+        /* remove left padding for bullets */
+        list-style-position: inside;
+        /* bullets inside */
+        margin-left: 10px;
+        font-size: small;
+    }
+
+    .restroom-mobile {
+        flex-direction: column;
+
+
+    }
+
+    .restroom-img {
+        width: 80%;
+        /* bigger image, centered */
+        margin: 0 auto 20px;
+        /* center image with margin below */
+        margin-top: 10px;
+    }
+
+    .restroom-mobile p {
+        padding-left: 0;
+        /* remove left padding for bullets */
+        list-style-position: inside;
+        /* bullets inside */
+        margin-left: 10px;
+        font-size: small;
+    }
+
+    .dailyPenny-website {
+        flex-direction: column;
+
+
+    }
+
+    .dailyPenny-img {
+        width: 80%;
+        /* bigger image, centered */
+        margin: 0 auto 20px;
+        /* center image with margin below */
+        margin-top: 10px;
+    }
+
+    .dailyPenny-website p {
+        padding-left: 0;
+        /* remove left padding for bullets */
+        list-style-position: inside;
+        /* bullets inside */
+        margin-left: 10px;
+        font-size: small;
+    }
+
+    .portfolio-website {
+        flex-direction: column;
+
+
+    }
+
+    .portfolio-img {
+        width: 80%;
+        /* bigger image, centered */
+        margin: 0 auto 20px;
+        /* center image with margin below */
+        margin-top: 10px;
+    }
+
+    .portfolio-website p {
+        padding-left: 0;
+        /* remove left padding for bullets */
+        list-style-position: inside;
+        /* bullets inside */
+        margin-left: 10px;
+        font-size: small;
+    }
+
+    .portfolio-website.animate {
+    opacity: 1;
+    transform: scale(1);
+}
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        scale: 0.5;
+    }
+
+    to {
+        opacity: 1;
+        scale: 1;
+    }
+}

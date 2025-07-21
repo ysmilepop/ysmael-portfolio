@@ -1,0 +1,111 @@
+.contact-container {
+    background-color: rgb(15, 13, 21);
+    display: flex;
+    flex-direction: column;
+
+}
+
+.intro {
+    display: flex;
+    flex-direction: row;
+    margin-top: 5%;
+    justify-content: center;
+
+}
+
+.pic-circle {
+    width: 7%;
+    object-fit: contain;
+
+}
+
+.text {
+    color: white;
+    font-size: 70px;
+    margin-left: 20px;
+}
+
+.separation {
+    margin: 50px;
+    border: 1px solid gray;
+}
+
+.contact-info {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.number {
+    margin-left: 5%;
+    font-size: 30px;
+}
+
+
+.email {
+    font-size: 30px;
+    margin-left: 5%;
+
+
+
+}
+
+.socials-container {
+    display: flex;
+    flex-direction: row;
+    margin-left: 10px;
+}
+
+.socials {
+    color: gray;
+    margin-left: 50px;
+    margin-top: 60px;
+}
+
+.fa-facebook,
+.fa-instagram,
+.fa-linkedin {
+    color: gray;
+    font-size: 30px;
+    cursor: pointer;
+    margin-left: 30px;
+    margin-bottom: 60px;
+    transition: font-size 0.3s ease;
+}
+
+.fa-facebook:hover,
+.fa-instagram:hover,
+.fa-linkedin:hover {
+    font-size: 40px;
+    color: white;
+    transition: font-size 0.3s ease;
+
+}
+
+@media (max-width: 600px) {
+    .contact-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .socials-container {
+        margin-bottom: 200px;
+    }
+
+    .text {
+        font-size: 30px;
+    }
+
+    .pic-circle {
+        width: 15%;
+    }
+
+    .number {
+        font-size: 20px;
+    }
+
+    .email {
+        font-size: 20px;
+    }
+}

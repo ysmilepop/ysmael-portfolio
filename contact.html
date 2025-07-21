@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hamburger Menu Example</title>
+<style>
+  /* Base styles */
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+  }
+
+  #menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    gap: 20px;
+  }
+
+  #menu li a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+  }
+
+  /* Hide hamburger icon on desktop */
+  .hamburger {
+    display: none;
+    cursor: pointer;
+    padding: 15px;
+  }
+
+  .hamburger div {
+    width: 25px;
+    height: 3px;
+    background-color: #333;
+    margin: 5px 0;
+  }
+
+  /* Mobile styles */
+  @media (max-width: 600px) {
+    /* Hide the menu initially */
+    #menu {
+      display: none;
+      flex-direction: column;
+      background-color: #f9f9f9;
+      position: absolute;
+      top: 50px; /* below hamburger */
+      right: 10px;
+      width: 150px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    #menu.show {
+      display: flex;
+    }
+
+    #menu li {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    #menu li:last-child {
+      border-bottom: none;
+    }
+
+    .hamburger {
+      display: block;
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 1000;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hamburger Icon -->
+<div class="hamburger" id="hamburger">
+  <div></div>
+  <div></div>
+  <div></div>
+</div>
+
+<!-- Your Menu -->
+<ul id="menu" class="skills-wrapper">
+  <li><a href="#projects" class="skills-link" data-value="5">PROJECTS</a></li>
+  <li><a href="#skills" class="skills-link" data-value="5">SKILLS</a></li>
+  <li><a href="#contact" class="skills-link" data-value="5">CONTACT</a></li>
+</ul>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const menu = document.getElementById('menu');
+
+  hamburger.addEventListener('click', () => {
+    menu.classList.toggle('show');
+  });
+
+  // Optional: close menu when clicking a menu link on mobile
+  document.querySelectorAll('#menu a').forEach(link => {
+    link.addEventListener('click', () => {
+      menu.classList.remove('show');
+    });
+  });
+</script>
+
+</body>
+</html>
