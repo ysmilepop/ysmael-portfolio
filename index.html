@@ -4,211 +4,279 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ysmael Tanyag Portfolio</title>
+    <title>Ysmael Tanyag · Full-Stack Developer</title>
+    <meta name="description"
+        content="Portfolio of Ysmael L. Tanyag, a full-stack developer building web apps, mobile apps and developer tools with Laravel, Next.js, Flutter and more.">
+    <meta property="og:title" content="Ysmael Tanyag · Full-Stack Developer">
+    <meta property="og:description" content="Web apps, mobile apps and developer tools. See my latest projects.">
+    <meta property="og:image" content="https://ysmilepop.github.io/Ysmael-Tanyag-Portfolio/assets/Profile_crop.jpg">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#0f0d15">
 
     <link rel="icon" href="assets/profile_circle.png" type="image/png">
-
-    <style>
-        .img {
-            animation: slide 1s linear !important;
-        }
-
-        @keyframes slide {
-            0% {
-                transform: translateX(40px);
-                opacity: 0;
-            }
-
-            100% {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-    </style>
-
-    <link rel="stylesheet" href="homepage.css">
-    <link rel="stylesheet" href="navbar.css">
-    <link rel="stylesheet" href="projects.css">
-    <link rel="stylesheet" href="skills.css">
-    <link rel="stylesheet" href="contact.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
 
 <body>
-    <section id="home">
-        <div class="hero">
-            <div class="header">
-                <nav class="navbar">
-                    <div class="menu-toggle" id="menu-toggle"> <!-- hamburger menu -->
-                        <div class="bar"></div>
-                        <div class="bar"></div>
-                        <div class="bar"></div>
+    <a class="skip-link" href="#projects">Skip to projects</a>
+
+    <header class="site-header" id="top">
+        <nav class="nav container" aria-label="Main">
+            <a href="#top" class="nav-logo" aria-label="Back to top">
+                <img src="assets/profile_circle.png" alt="" width="32" height="32">
+                <span>Ysmael</span>
+            </a>
+            <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu"
+                aria-label="Open menu">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="nav-links" id="menu">
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#contact" class="nav-cta">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero container" aria-labelledby="hero-title">
+            <div class="hero-text">
+                <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Full-Stack Developer · Philippines</p>
+                <h1 id="hero-title">Hi, I'm Ysmael.<br><span class="grad">I build things for the web &amp; mobile.</span></h1>
+                <p class="lead">Full-stack developer working across PHP/Laravel, Next.js, Flutter and SQL, from
+                    insurance portals and sales sites to security tooling and offline-first apps.</p>
+                <div class="hero-actions">
+                    <a href="#projects" class="btn btn-primary">See my work</a>
+                    <a href="#contact" class="btn btn-ghost">Get in touch</a>
+                </div>
+            </div>
+            <div class="hero-photo">
+                <img src="assets/Profile_crop.jpg" alt="Portrait of Ysmael Tanyag" width="640" height="800">
+            </div>
+        </section>
+
+        <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+                <span>YSMAEL L. TANYAG</span><span>✦</span><span>FULL-STACK DEVELOPER</span><span>✦</span>
+                <span>YSMAEL L. TANYAG</span><span>✦</span><span>FULL-STACK DEVELOPER</span><span>✦</span>
+            </div>
+        </div>
+
+        <!-- PROJECTS -->
+        <section id="projects" class="section container" aria-labelledby="projects-title">
+            <div class="section-head">
+                <p class="kicker">01 / Work</p>
+                <h2 id="projects-title">Projects</h2>
+                <p class="section-sub">Latest first. Click a card to open the live site.</p>
+            </div>
+
+            <div class="project-grid">
+
+                <article class="card reveal">
+                    <div class="card-cover cover-codescan" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M32 6 10 14v16c0 14 9.5 24 22 28 12.5-4 22-14 22-28V14L32 6Z" />
+                            <path d="m22 32 7 7 13-14" />
+                        </svg>
                     </div>
+                    <div class="card-body">
+                        <div class="card-meta"><span class="badge badge-new">New</span><span>2026 · Creator</span></div>
+                        <h3>CodeScan</h3>
+                        <p>Upload a project and CodeScan checks it for security problems before it ships. It runs
+                            Semgrep, Trivy and Gitleaks inside locked-down Docker sandboxes to flag OWASP Top&nbsp;10
+                            issues, vulnerable dependencies and leaked secrets.</p>
+                        <ul class="chips">
+                            <li>Laravel</li><li>PHP</li><li>Docker</li><li>Queues</li><li>Semgrep</li>
+                        </ul>
+                        <span class="card-link muted">Private repo · demo on request</span>
+                    </div>
+                </article>
 
-                    <ul id="menu" class="skills-wrapper">
-                        <li><a href="#projects" class="skills-link" data-value="5">PROJECTS</a></li>
-                        <li><a href="#skills" class="skills-link" data-value="5">SKILLS</a></li>
-                        <li><a href="#contact" class="skills-link" data-value="5">CONTACT</a></li>
+                <article class="card reveal">
+                    <div class="card-cover cover-toyota" aria-hidden="true">
+                        <svg viewBox="0 0 64 64" width="72" height="72" fill="none" stroke="currentColor"
+                            stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 40v-8l6-12h28l10 12h4v8h-6" />
+                            <path d="M22 40h20" />
+                            <circle cx="16" cy="42" r="5" />
+                            <circle cx="48" cy="42" r="5" />
+                            <path d="M16 32h34" />
+                        </svg>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta"><span class="badge badge-new">New</span><span>2026 · Full-Stack Developer</span></div>
+                        <h3>Done Deal Toyota</h3>
+                        <p>Sales website and admin dashboard for a Toyota sales consultant: vehicle catalog with
+                            side-by-side comparison, financing calculator, quotation forms, an inquiry pipeline and a
+                            role-based CMS for vehicles, reviews and blog posts.</p>
+                        <ul class="chips">
+                            <li>Next.js</li><li>TypeScript</li><li>Tailwind CSS</li><li>Supabase</li>
+                        </ul>
+                        <span class="card-link muted">In development · launching soon</span>
+                    </div>
+                </article>
 
+                <article class="card reveal">
+                    <div class="card-cover cover-luh">
+                        <img src="assets/luh-logo.png" alt="LUH app icon, a cartoon cat" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta"><span class="badge badge-new">New</span><span>2026 · Mobile Developer</span></div>
+                        <h3>LUH Expense Tracker</h3>
+                        <p>Offline-first mobile app for tracking money across wallets like Cash and GCash, with
+                            transfers, monthly category budgets, charts and reports, plus JSON/CSV backup. All data stays on
+                            the device.</p>
+                        <ul class="chips">
+                            <li>Flutter</li><li>Dart</li><li>SQLite</li><li>Material 3</li>
+                        </ul>
+                        <span class="card-link muted">Android app · private repo</span>
+                    </div>
+                </article>
+
+                <a class="card card-linked reveal" href="https://eaglify.github.io/Eaglify/" target="_blank" rel="noopener">
+                    <div class="card-cover cover-eaglify">
+                        <img src="assets/Eaglify-Logo.png" alt="Eaglify logo" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta"><span>Intern Full-Stack Developer</span></div>
+                        <h3>Eaglify Insurance Website</h3>
+                        <p>Website where clients can buy insurance and apply to become financial advisors.</p>
+                        <ul class="chips">
+                            <li>HTML</li><li>CSS</li><li>JavaScript</li>
+                        </ul>
+                        <span class="card-link">Visit site <span aria-hidden="true">↗</span></span>
+                    </div>
+                </a>
+
+                <a class="card card-linked reveal" href="https://payrestroomtracker.github.io/PayrestroomTracker/"
+                    target="_blank" rel="noopener">
+                    <div class="card-cover cover-restroom">
+                        <img src="assets/Restroom-Logo.jpg" alt="Restroom Tracker logo" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta"><span>Lead Programmer</span></div>
+                        <h3>Restroom Tracker</h3>
+                        <p>Mobile app that helps travelers find the nearest restroom.</p>
+                        <ul class="chips">
+                            <li>Mobile</li><li>Maps</li>
+                        </ul>
+                        <span class="card-link">Visit site <span aria-hidden="true">↗</span></span>
+                    </div>
+                </a>
+
+                <a class="card card-linked reveal" href="https://ysmilepop.github.io/Daily-Penny/" target="_blank"
+                    rel="noopener">
+                    <div class="card-cover cover-penny">
+                        <img src="assets/dailyPenny-logo.png" alt="Daily Penny logo" loading="lazy">
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta"><span>Developer</span></div>
+                        <h3>Daily Penny</h3>
+                        <p>Web app that tracks daily expenses to help users stick to a budget.</p>
+                        <ul class="chips">
+                            <li>HTML</li><li>CSS</li><li>JavaScript</li>
+                        </ul>
+                        <span class="card-link">Visit site <span aria-hidden="true">↗</span></span>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- SKILLS -->
+        <section id="skills" class="section container" aria-labelledby="skills-title">
+            <div class="section-head">
+                <p class="kicker">02 / Toolbox</p>
+                <h2 id="skills-title">Skills</h2>
+            </div>
+
+            <div class="skill-groups">
+                <div class="skill-group reveal">
+                    <h3>Languages</h3>
+                    <ul class="skill-list">
+                        <li><img src="assets/PHP-logo.png" alt="">PHP</li>
+                        <li><img src="assets/js-logo.png" alt="">JavaScript</li>
+                        <li><span class="ico" aria-hidden="true">TS</span>TypeScript</li>
+                        <li><img src="assets/dart-logo.png" alt="">Dart</li>
+                        <li><img src="assets/python-logo.png" alt="">Python</li>
+                        <li><img src="assets/java-logo.png" alt="">Java</li>
+                        <li><img src="assets/html-logo.png" alt="">HTML</li>
+                        <li><img src="assets/css-logo.png" alt="">CSS</li>
                     </ul>
-                </nav>
+                </div>
+                <div class="skill-group reveal">
+                    <h3>Frameworks</h3>
+                    <ul class="skill-list">
+                        <li><span class="ico" aria-hidden="true">L</span>Laravel</li>
+                        <li><span class="ico" aria-hidden="true">N</span>Next.js</li>
+                        <li><span class="ico" aria-hidden="true">F</span>Flutter</li>
+                        <li><span class="ico" aria-hidden="true">~</span>Tailwind CSS</li>
+                    </ul>
+                </div>
+                <div class="skill-group reveal">
+                    <h3>Data &amp; Backend</h3>
+                    <ul class="skill-list">
+                        <li><img src="assets/mysql-logo.png" alt="">MySQL</li>
+                        <li><span class="ico" aria-hidden="true">SQL</span>SQL Server</li>
+                        <li><span class="ico" aria-hidden="true">S</span>Supabase</li>
+                        <li><img src="assets/firebase-logo.png" alt="">Firebase</li>
+                        <li><span class="ico" aria-hidden="true">⇄</span>REST APIs</li>
+                    </ul>
+                </div>
+                <div class="skill-group reveal">
+                    <h3>Tools</h3>
+                    <ul class="skill-list">
+                        <li><span class="ico" aria-hidden="true">🐳</span>Docker</li>
+                        <li><span class="ico" aria-hidden="true">⎇</span>Git &amp; GitHub</li>
+                        <li><span class="ico" aria-hidden="true">IIS</span>IIS</li>
+                        <li><img src="assets/figma-logo.png" alt="">Figma</li>
+                        <li><img src="assets/vscode-logo.png" alt="">VS Code</li>
+                    </ul>
+                </div>
             </div>
+        </section>
 
-            <script src="navbar_anim.js"></script>
-            <script src="hamburger-menu.js"></script>
+        <!-- CONTACT -->
+        <section id="contact" class="section container" aria-labelledby="contact-title">
+            <div class="contact-card reveal">
+                <img src="assets/profile_circle.png" alt="" class="contact-avatar" width="96" height="96">
+                <p class="kicker">03 / Contact</p>
+                <h2 id="contact-title">Let's build something.</h2>
+                <p class="section-sub">Have a project, a role or just a question? My inbox is open.</p>
 
-            <picture>
-                <source media="(min-width: 640px)" srcset="assets/Profile.jpg" type="image/jpeg">
-                <img src="assets/Profile_crop.jpg" class="img" alt="Decorative Center Design">
-            </picture>
+                <div class="contact-actions">
+                    <a class="btn btn-primary" href="mailto:ysmll.tanyag@gmail.com">ysmll.tanyag@gmail.com</a>
+                    <button class="btn btn-ghost" id="copy-email" type="button"
+                        data-email="ysmll.tanyag@gmail.com">Copy email</button>
+                    <a class="btn btn-ghost" href="tel:+639632583343">0963 258 3343</a>
+                </div>
 
-            <div class="name-container">
-                <ul>
-                    <li>
-                        <span class="name">YSMAEL L. TANYAG</span>
-                    </li>
-
+                <ul class="socials">
+                    <li><a href="https://www.linkedin.com/in/ysmael-tanyag-529b69348/" target="_blank" rel="noopener"
+                            aria-label="LinkedIn"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C21.6 8.65 22 11.3 22 14.7V21h-4v-5.6c0-1.33-.02-3.05-1.86-3.05-1.86 0-2.14 1.45-2.14 2.95V21h-4V9Z"/></svg></a></li>
+                    <li><a href="https://github.com/ysmilepop" target="_blank" rel="noopener" aria-label="GitHub"><svg
+                                viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a></li>
+                    <li><a href="https://www.facebook.com/ysmael.tanyag" target="_blank" rel="noopener"
+                            aria-label="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M13.5 21v-7.5h2.5l.4-3H13.5V8.6c0-.87.25-1.46 1.5-1.46h1.6V4.46A21 21 0 0 0 14.27 4.3C12 4.3 10.4 5.7 10.4 8.25v2.25H8v3h2.4V21h3.1Z"/></svg></a></li>
+                    <li><a href="https://www.instagram.com/_smiletanyag/" target="_blank" rel="noopener"
+                            aria-label="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a></li>
                 </ul>
-                <ul>
-                    <li>
-                        <span class="name">YSMAEL L. TANYAG</span>
-                    </li>
-
-                </ul>
-
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
+    <footer class="footer container">
+        <p>© <span id="year">2026</span> Ysmael L. Tanyag</p>
+        <a href="#top">Back to top ↑</a>
+    </footer>
 
-    <section id="projects">
-        <div class="projects-container">
-            <h2>PROJECTS</h2>
-            <a href="https://eaglify.github.io/Eaglify/?fbclid=IwY2xjawKiFJRleHRuA2FlbQIxMABicmlkETFxdGJ1UGJQVjNRT1ZmY0ZjAR5gVx9CuSajtepY3FxsECPZcCkN4Au8ajIUobiILEnskyHKgCmiOhSwxY6EXQ_aem_RSddytk0JQRDUFfgzKaeKg"
-                target="_blank">
-                <div class="insurance-website">
-                    <img src="assets/Eaglify-Logo.png" class="eaglify-img" alt="Decorative Center Design">
-
-                    <h3>Insurance Website – Intern Full Stack Developer</h3>
-
-                    <p>Website that allows clients to purchase insurance or to recruit financial advisors</p>
-
-                </div>
-            </a>
-
-            <a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fpayrestroomtracker.github.io%2FPayrestroomTracker%2F%3Ffbclid%3DIwZXh0bgNhZW0CMTAAYnJpZBExa3ZHU3N4c21qblg1ckQxTwEesu8xaGxaoQLFcZGg3EzegPzYzJdZiSPcIG-zhSaiSR8IXEX96BYW_EZ9k8k_aem_W22PaXAmaNB9Ns5AbSE1hA&h=AT3p6jJiHtXTXIZpoYJ9jbNwXqwx4_m6vMqAQq5Y5kKl-1VOF2ALJnGGM2c5Sy7eYqlbt_sr4UfI9WXnkp8iGKFfuElbnthr8O_I8SeXSzd0dkPWQ-NIlletrdtGvV0"
-                target="_blank">
-                <div class="restroom-mobile">
-                    <img src="assets/Restroom-Logo.jpg" class="restroom-img" alt="Decorative Center Design">
-
-                    <h3>Mobile App Restroom Tracker – Lead Programmer</h3>
-                    <p>Mobile application that helps travelers to locate the nearest restroom</p>
-                </div>
-            </a>
-
-            <a href="https://ysmilepop.github.io/Daily-Penny/index.html" target="_blank">
-                <div class="dailyPenny-website">
-                    <img src="assets/dailyPenny-logo.png" class="dailyPenny-img" alt="Decorative Center Design">
-
-                    <h3>Daily Penny Website – Developer</h3>
-                    <p>Website application that tracks users daily expenses to help them budget their money</p>
-                </div>
-            </a>
-
-            <a href="#home">
-                <div class="portfolio-website">
-                    <img src="assets/Profile_crop2.jpg" class="portfolio-img" alt="Decorative Center Design">
-
-                    <h3>My Portfolio Website - Developer</h3>
-                    <p>Portfolio that showcases my projects, skills and contact</p>
-                </div>
-            </a>
-
-        </div>
-
-    </section>
-    <script src="projects.js"></script>
-
-    <section id="skills">
-        <div class="skills-container">
-            <h2>SKILLS</h2>
-
-            <div class="skills-icon">
-            </div>
-            <div class="skills-1">
-                <div class="skills-one">
-                    <img src="assets/java-logo.png" class="java" alt="">
-                    <img src="assets/css-logo.png" class="css">
-                    <img src="assets/html-logo.png" class="html" alt="">
-                    <img src="assets/js-logo.png" class="js">
-                    <img src="assets/python-logo.png" class="python">
-                </div>
-
-                <div class="skills-one">
-                    <img src="assets/java-logo.png" class="java" alt="">
-                    <img src="assets/css-logo.png" class="css">
-                    <img src="assets/html-logo.png" class="html" alt="">
-                    <img src="assets/js-logo.png" class="js">
-                    <img src="assets/python-logo.png" class="python">
-                </div>
-            </div>
-
-            <div class="skills-2">
-                <div class="skills-two">
-                    <img src="assets/dart-logo.png" class="dart">
-                    <img src="assets/figma-logo.png" class="figma">
-                    <img src="assets/firebase-logo.png" class="firebase">
-                    <img src="assets/vscode-logo.png" class="vscode">
-                    <img src="assets/PHP-logo.png" class="php">
-                    <img src="assets/mysql-logo.png" class="mysql">
-                </div>
-
-                <div class="skills-two">
-                    <img src="assets/dart-logo.png" class="dart">
-                    <img src="assets/figma-logo.png" class="figma">
-                    <img src="assets/firebase-logo.png" class="firebase">
-                    <img src="assets/vscode-logo.png" class="vscode">
-                    <img src="assets/PHP-logo.png" class="php">
-                    <img src="assets/mysql-logo.png" class="mysql">
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <section id="contact">
-        <div class="contact-container">
-
-            <div class="intro">
-                <img src="assets/profile_circle.png" class="pic-circle">
-                <h1 class="text">Let's Get <br> In Touch</h1>
-            </div>
-
-            <div class="separation"></div>
-
-            <div class="contact-info">
-                <h2 class="number">09632583343</h2>
-                <h2 class="email">ysmll.tanyag@gmail.com</h2>
-
-            </div>
-
-            <h1 class="socials">socials</h1>
-
-            <div class="socials-container">
-                <a href="https://www.facebook.com/ysmael.tanyag" target="_blank"><i
-                        class="fa-brands fa-facebook"></i></a>
-                <a href="https://www.instagram.com/_smiletanyag/" target="_blank"><i
-                        class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.linkedin.com/in/ysmael-tanyag-529b69348/" target="_blank"><i
-                        class="fa-brands fa-linkedin"></i></a>
-
-
-            </div>
-
-
-        </div>
-    </section>
-
-    <script src="https://kit.fontawesome.com/ded2169b38.js" crossorigin="anonymous"></script>
-
+    <script src="main.js"></script>
 </body>
 
 </html>
