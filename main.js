@@ -247,112 +247,77 @@ if (finePointer && !reduceMotion) {
 })();
 
 /* =========================================================
-   INTRO + ABOUT
+   HERO + ABOUT
    ========================================================= */
 const clamp01 = v => Math.min(1, Math.max(0, v));
 const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Dot-matrix name: text drawn as a grid of dots that fade in left-to-right
-// and swell/glow purple around the cursor
-const dotName = (function () {
-    const canvas = document.getElementById('dot-name');
-    if (!canvas) return null;
-    const ctx = canvas.getContext('2d');
-    const LINES = ['YSMAEL', 'TANYAG'];
-    let dots = [], gap = 7, radius = 2, cssW = 0, cssH = 0, born = 0;
-    const mouse = { x: -9999, y: -9999 };
-    let running = false;
+// Hero: grey backdrop, silhouette and a full-width name. On scroll the hero
+// drifts up slower than the page, the photo slower still, a shade darkens it
+// and the About section slides up over it.
+(function heroScene() {
+    const hero = document.getElementById('hero');
+    if (!hero) return;
+    const media = hero.querySelector('.hero-media');
+    const shade = hero.querySelector('.hero-shade');
+    const name = hero.querySelector('.hero-name');
+    const clock = hero.querySelector('[data-clock]');
 
-    function build(targetWidth, maxHeight = Infinity) {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        // size the text so the longest line fills the target width
-        ctx.font = '100px Anton, Impact, sans-serif';
-        const widest = Math.max(...LINES.map(l => ctx.measureText(l).width));
-        const fontSize = Math.floor(Math.min(100 * targetWidth / widest, maxHeight / LINES.length));
-        const lineH = Math.round(fontSize * 1.0);
-        cssW = Math.ceil(widest * fontSize / 100) + 4;
-        cssH = lineH * LINES.length;
-        canvas.style.width = cssW + 'px';
-        canvas.style.height = cssH + 'px';
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        // render the text off-screen and sample it on a grid
-        const off = document.createElement('canvas');
-        off.width = cssW;
-        off.height = cssH;
-        const o = off.getContext('2d');
-        o.fillStyle = '#fff';
-        o.textBaseline = 'top';
-        o.font = fontSize + 'px Anton, Impact, sans-serif';
-        LINES.forEach((l, i) => o.fillText(l, 0, i * lineH - fontSize * 0.06));
-        const img = o.getImageData(0, 0, cssW, cssH).data;
-
-        gap = Math.max(4, Math.round(fontSize / 24));
-        radius = gap * 0.3;
-        dots = [];
-        for (let y = gap / 2; y < cssH; y += gap) {
-            for (let x = gap / 2; x < cssW; x += gap) {
-                if (img[((y | 0) * cssW + (x | 0)) * 4 + 3] > 140) {
-                    dots.push({ x, y, delay: (x / cssW) * 700 + Math.random() * 350, hot: 0 });
-                }
-            }
-        }
-        born = performance.now();
-        kick();
+    // size the name so it spans the full width
+    function fitName() {
+        name.style.fontSize = '100px';
+        const w = name.scrollWidth;
+        const target = hero.clientWidth - (window.innerWidth < 768 ? 28 : 20);
+        name.style.fontSize = Math.floor(100 * target / w) + 'px';
     }
 
-    function draw(now) {
-        ctx.clearRect(0, 0, cssW, cssH);
-        const R = gap * 14;
-        let active = false;
-        for (const d of dots) {
-            const appear = reduceMotion ? 1 : clamp01((now - born - d.delay) / 500);
-            const dist = Math.hypot(d.x - mouse.x, d.y - mouse.y);
-            const targetHot = dist < R ? 1 - dist / R : 0;
-            d.hot += (targetHot - d.hot) * 0.18;
-            if (appear < 1 || Math.abs(targetHot - d.hot) > 0.01) active = true;
-            const r = radius * appear * (1 + d.hot * 0.9);
-            if (r <= 0.05) continue;
-            ctx.fillStyle = d.hot > 0.02
-                ? 'rgb(' + Math.round(lerp(236, 167, d.hot)) + ',' + Math.round(lerp(233, 139, d.hot)) + ',' + Math.round(lerp(243, 250, d.hot)) + ')'
-                : '#ece9f3';
-            ctx.beginPath();
-            ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        return active;
+    // live local time in the Philippines
+    if (clock) {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        });
+        const tick = () => { clock.textContent = fmt.format(new Date()); };
+        tick();
+        setInterval(tick, 1000);
     }
 
-    function loop(now) {
-        running = draw(now);
-        if (running) requestAnimationFrame(loop);
-    }
-    function kick() {
-        if (!running) { running = true; requestAnimationFrame(loop); }
+    // header is see-through while it sits on the hero
+    const updateHeader = () => header.classList.toggle('on-hero', window.scrollY < hero.offsetHeight - 80);
+
+    let ticking = false;
+    function update() {
+        ticking = false;
+        updateHeader();
+        if (reduceMotion) return;
+        const h = hero.offsetHeight;
+        const y = Math.min(window.scrollY, h * 1.2);
+        hero.style.transform = `translate3d(0, ${y * 0.15}px, 0)`;
+        media.style.transform = `translate3d(0, ${-7 + 7 * clamp01(y / h)}%, 0)`;
+        shade.style.opacity = (clamp01(y / (h * 1.25)) * 0.75).toFixed(3);
     }
 
-    if (finePointer && !reduceMotion) {
-        window.addEventListener('pointermove', e => {
-            const r = canvas.getBoundingClientRect();
-            mouse.x = e.clientX - r.left;
-            mouse.y = e.clientY - r.top;
-            if (mouse.x > -200 && mouse.y > -200 && mouse.x < r.width + 200 && mouse.y < r.height + 200) kick();
-        }, { passive: true });
-    }
-    return { build };
+    window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    let t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { fitName(); update(); }, 120); });
+
+    const ready = document.fonts ? document.fonts.ready : Promise.resolve();
+    ready.then(() => {
+        fitName();
+        update();
+        requestAnimationFrame(() => hero.classList.add('loaded'));
+    });
+    update();
 })();
 
-// Pinned scroll scene: full-bleed portrait shrinks into a framed card,
-// the name fades away and the About text lights up word by word
-(function introScene() {
+// About scene (desktop): pinned; the colour portrait settles into a framed
+// card, corner brackets close in, and the About words light up with scroll
+(function aboutScene() {
     const intro = document.querySelector('.intro');
     if (!intro) return;
     const photo = document.getElementById('intro-photo');
-    const canvas = document.getElementById('dot-name');
-    const bottom = document.getElementById('intro-bottom');
     const about = document.getElementById('about-text');
     const copy = about.querySelector('[data-words]');
 
@@ -365,27 +330,22 @@ const dotName = (function () {
     };
 
     let pinned = false, vw = 0, vh = 0, start = null, end = null, ticking = false;
-    const IMG_RATIO = 1110 / 976;
 
     function layout() {
         vw = window.innerWidth;
         vh = window.innerHeight;
         pinned = vw >= 900 && vh >= 560 && !reduceMotion;
         intro.classList.toggle('pinned', pinned);
-        [photo, canvas, bottom, about].forEach(el => el.removeAttribute('style'));
+        [photo, about].forEach(el => el.removeAttribute('style'));
 
         if (pinned) {
-            const h = vh * 1.04;
-            const w = h * IMG_RATIO;
-            start = { x: vw - w * 0.8, y: vh * 0.02, w, h };
             const aboutRight = 32 + Math.min(560, vw * 0.4);
             const cw = Math.max(220, Math.min(vw * 0.24, vh * 0.42));
             const ch = cw * 1.18;
             const cx = Math.max(vw * 0.56, aboutRight + cw / 2 + 70);
             end = { x: cx - cw / 2, y: vh * 0.5 - ch / 2 + 16, w: cw, h: ch };
-            if (dotName) dotName.build(Math.min(vw * 0.58, 1050), vh - 92 - 200);
-        } else if (dotName) {
-            dotName.build(intro.querySelector('.intro-pin').clientWidth - 40);
+            const sw = cw * 1.5, sh = ch * 1.5;
+            start = { x: cx - sw / 2, y: vh * 0.5 - sh / 2 + 90, w: sw, h: sh };
         }
         update();
     }
@@ -399,38 +359,31 @@ const dotName = (function () {
             return;
         }
         const r = intro.getBoundingClientRect();
-        const p = clamp01(-r.top / (r.height - vh));
+        // starts while the section is still sliding up over the hero
+        const p = clamp01((vh - r.top) / (r.height));
 
-        // 1) portrait morphs from full-bleed to a framed card
-        const a = easeInOut(clamp01(p / 0.42));
+        // 1) portrait settles from large to a framed card
+        const a = easeInOut(clamp01((p - 0.08) / 0.34));
         photo.style.left = lerp(start.x, end.x, a) + 'px';
         photo.style.top = lerp(start.y, end.y, a) + 'px';
         photo.style.width = lerp(start.w, end.w, a) + 'px';
         photo.style.height = lerp(start.h, end.h, a) + 'px';
         photo.style.setProperty('--fade', (1 - a) * 32 + '%');
 
-        // 2) name + hero copy fade up and away
-        const out = clamp01(a * 1.8);
-        canvas.style.opacity = 1 - out;
-        canvas.style.transform = 'translateY(' + (-out * 60) + 'px)';
-        bottom.style.opacity = 1 - out;
-        bottom.style.transform = 'translateY(' + (-out * 30) + 'px)';
-        bottom.style.pointerEvents = out > 0.5 ? 'none' : '';
-
-        // 3) corner brackets close in around the card
-        const f = clamp01((p - 0.3) / 0.15);
+        // 2) corner brackets close in around the card
+        const f = clamp01((p - 0.32) / 0.12);
         photo.style.setProperty('--f', f);
         photo.style.setProperty('--o', 14 + 46 * (1 - f) + 'px');
 
-        // 4) About fades in, then its words light up with scroll
-        const ab = clamp01((p - 0.38) / 0.1);
+        // 3) About fades in, then its words light up with scroll
+        const ab = clamp01((p - 0.3) / 0.1);
         about.style.opacity = ab;
         about.style.transform = 'translateY(' + (1 - ab) * 30 + 'px)';
-        lightWords(clamp01((p - 0.46) / 0.44));
+        lightWords(clamp01((p - 0.4) / 0.42));
     }
 
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    const onAboutScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onAboutScroll, { passive: true });
     let resizeT;
     window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 120); });
 
@@ -439,14 +392,12 @@ const dotName = (function () {
         link.addEventListener('click', e => {
             if (!pinned) return;
             e.preventDefault();
-            const top = intro.offsetTop + (intro.offsetHeight - vh) * 0.75;
+            const top = intro.offsetTop + intro.offsetHeight * 0.75 - vh;
             window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
         });
     });
 
-    // wait for Anton so the dots are sampled from the right font
-    const ready = document.fonts ? document.fonts.load('100px Anton').catch(() => {}) : Promise.resolve();
-    ready.then(layout);
+    layout();
 })();
 
 // Projects scroll scene (desktop): pinned, with a rotating number wheel,

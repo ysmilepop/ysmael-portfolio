@@ -19,6 +19,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <script>document.documentElement.classList.add("js");</script>
 </head>
 
 <body>
@@ -44,28 +45,50 @@
     </header>
 
     <main>
-        <!-- INTRO + ABOUT (pinned scroll scene) -->
-        <section class="intro" id="about" aria-labelledby="intro-title">
-            <div class="intro-pin" id="intro-pin">
-                <h1 id="intro-title" class="sr-only">Ysmael L. Tanyag, full-stack developer</h1>
-                <canvas class="dot-name" id="dot-name" aria-hidden="true"></canvas>
+        <!-- HERO -->
+        <section class="hero" id="hero" aria-labelledby="hero-title">
+            <div class="hero-media" aria-hidden="true">
+                <img class="hero-figure" src="assets/silhouette.webp" alt="" width="807" height="898"
+                    fetchpriority="high">
+            </div>
+            <div class="hero-shade" aria-hidden="true"></div>
 
+            <div class="hero-top">
+                <p class="hero-socials">
+                    <a href="https://github.com/ysmilepop" target="_blank" rel="noopener">GitHub</a>,
+                    <a href="https://www.linkedin.com/in/ysmael-tanyag-529b69348/" target="_blank"
+                        rel="noopener">LinkedIn</a>
+                </p>
+                <p class="hero-clock">Philippines <time data-clock>--:--:--</time></p>
+                <a class="hero-card" href="#contact">
+                    <span class="hero-card-icon" aria-hidden="true">YT</span>
+                    <span class="hero-card-text"><b>Get in touch</b><span>Web, mobile &amp; internal tools</span></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 17 17 7M8 7h9v9" />
+                    </svg>
+                </a>
+            </div>
+
+            <p class="hero-tagline"><span>Full-stack</span><span>developer for</span><span>web &amp; mobile</span></p>
+            <p class="hero-sign"><span>./PH</span><span>Laravel · Next.js</span><span>Flutter · SQL</span></p>
+
+            <h1 class="hero-name" id="hero-title" aria-label="Ysmael Tanyag, full-stack developer">
+                <span class="hn-line" aria-hidden="true">ysmael tanyag</span>
+            </h1>
+        </section>
+
+        <!-- ABOUT (pinned scroll scene on desktop) -->
+        <section class="intro" id="about" aria-label="About">
+            <div class="intro-pin" id="intro-pin">
                 <figure class="intro-photo" id="intro-photo">
                     <img src="assets/profile-color.webp" alt="Portrait of Ysmael Tanyag" width="1110"
-                        height="976" fetchpriority="high">
+                        height="976" loading="lazy">
                     <span class="br br-tl" aria-hidden="true"></span>
                     <span class="br br-tr" aria-hidden="true"></span>
                     <span class="br br-bl" aria-hidden="true"></span>
                     <span class="br br-br" aria-hidden="true"></span>
                 </figure>
-
-                <div class="intro-bottom" id="intro-bottom">
-                    <p class="intro-tagline">Code that <span>ships.</span><br>Apps that work.</p>
-                    <p class="intro-blurb">Full-stack developer working across PHP/Laravel, Next.js, Flutter and SQL,
-                        on the web and on mobile.</p>
-                    <p class="intro-meta">Based in the Philippines.<br>Web, mobile &amp; internal tools.</p>
-                    <a class="intro-scroll" href="#about-text">Scroll</a>
-                </div>
 
                 <div class="about" id="about-text">
                     <p class="about-kicker"><span class="sq" aria-hidden="true"></span><b>01</b> About</p>

@@ -1035,9 +1035,8 @@ main {
 }
 
 /* =========================================================
-   INTRO + ABOUT (dot-matrix name, B&W portrait, pinned scroll scene)
-   Default = stacked layout (phones, reduced motion, no JS).
-   .intro.pinned = desktop scroll scene driven by main.js
+   HERO (grey backdrop, silhouette, full-width name)
+   Scroll motion is driven by main.js (heroScene)
    ========================================================= */
 .sr-only {
     position: absolute;
@@ -1051,20 +1050,296 @@ main {
     border: 0;
 }
 
+.site-header {
+    transition: border-color .3s, background-color .3s;
+}
+
+.site-header.on-hero {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: transparent;
+}
+
+.site-header.on-hero .nav-links a:not(.nav-cta) {
+    color: rgba(255, 255, 255, .9);
+}
+
+.hero {
+    position: relative;
+    z-index: 0;
+    height: 100vh;
+    height: 100svh;
+    min-height: 540px;
+    margin-top: -68px; /* sit under the sticky header */
+    overflow: hidden;
+    color: #fff;
+    background:
+        radial-gradient(ellipse 60% 75% at 50% 42%, #b9b9bc 0%, #9a9a9e 38%, #737377 72%, #5a5a5e 100%);
+    will-change: transform;
+}
+
+.hero-media {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 114%;
+    transform: translate3d(0, -7%, 0);
+    will-change: transform;
+}
+
+.hero-figure {
+    position: absolute;
+    left: 50%;
+    bottom: 5%;
+    height: min(72%, 80vh);
+    width: auto;
+    max-width: none;
+    transform: translateX(-46%);
+    transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2, .7, .2, 1);
+}
+
+.hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #050507;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.hero-name {
+    position: absolute;
+    left: 10px;
+    bottom: .03em;
+    z-index: 2;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font);
+    font-weight: 500;
+    font-size: 15vw;
+    line-height: 1.18;
+    letter-spacing: -.07em;
+    white-space: nowrap;
+    color: #fff;
+}
+
+.hn-line {
+    display: block;
+    padding-right: .08em;
+    transition: transform 1.2s cubic-bezier(.2, .8, .2, 1) .15s;
+}
+
+.hero-tagline,
+.hero-sign {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(15vw + 90px);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    font-size: .86rem;
+    font-weight: 600;
+    line-height: 1.32;
+    letter-spacing: -.01em;
+    transition: opacity .9s ease .55s, transform .9s ease .55s;
+}
+
+.hero-tagline {
+    left: calc(37.5% + 3.4rem);
+}
+
+.hero-sign {
+    left: calc(50% + 9rem);
+    transform: translateX(-100%);
+    text-align: right;
+}
+
+/* ---- top right: links, clock, contact card ---- */
+.hero-top {
+    position: absolute;
+    top: 86px;
+    right: 15px;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px 24px;
+    width: min(372px, 40vw);
+    font-size: .84rem;
+    font-weight: 500;
+    transition: opacity .9s ease .7s;
+}
+
+.hero-socials,
+.hero-clock {
+    margin: 0;
+}
+
+.hero-socials a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+
+.hero-socials a:hover {
+    color: #e9e3ff;
+}
+
+.hero-clock time {
+    margin-left: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-card {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px 12px 12px;
+    border-radius: 10px;
+    background: rgba(40, 40, 46, .55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: background-color .25s;
+}
+
+.hero-card:hover {
+    background: rgba(28, 26, 36, .78);
+}
+
+.hero-card-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: 2px solid rgba(255, 255, 255, .7);
+    border-radius: 50%;
+    font-family: var(--display);
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: -.04em;
+}
+
+.hero-card-text {
+    display: grid;
+    flex: 1;
+    line-height: 1.3;
+}
+
+.hero-card-text b {
+    font-weight: 600;
+}
+
+.hero-card-text span {
+    color: rgba(255, 255, 255, .6);
+}
+
+.hero-card svg {
+    width: 18px;
+    height: 18px;
+    transition: transform .25s;
+}
+
+.hero-card:hover svg {
+    transform: translate(2px, -2px);
+}
+
+/* ---- load-in (only with JS, skipped for reduced motion) ---- */
+.js .hero:not(.loaded) .hn-line {
+    transform: translateY(105%);
+}
+
+.js .hero:not(.loaded) .hero-figure {
+    opacity: 0;
+    transform: translateX(-46%) translateY(6%) scale(1.04);
+}
+
+.js .hero:not(.loaded) .hero-tagline {
+    opacity: 0;
+    transform: translateY(16px);
+}
+
+.js .hero:not(.loaded) .hero-sign {
+    opacity: 0;
+    transform: translateX(-100%) translateY(16px);
+}
+
+.js .hero:not(.loaded) .hero-top {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hn-line,
+    .hero-figure,
+    .hero-tagline,
+    .hero-sign,
+    .hero-top {
+        transition: none;
+    }
+}
+
+/* ---- phones / small tablets: name across the middle ---- */
+@media (max-width: 767px) {
+    .hero-top {
+        display: none;
+    }
+
+    .hero-figure {
+        height: min(62%, 520px);
+        bottom: 6%;
+        transform: translateX(-44%);
+    }
+
+    .js .hero:not(.loaded) .hero-figure {
+        transform: translateX(-44%) translateY(6%) scale(1.04);
+    }
+
+    .hero-name {
+        left: 14px;
+        top: calc(50% - .62em);
+        bottom: auto;
+    }
+
+    .hero-tagline,
+    .hero-sign {
+        bottom: auto;
+        font-size: .8rem;
+    }
+
+    .hero-tagline {
+        left: 16px;
+        top: calc(50% - 15vw - 70px);
+    }
+
+    .hero-sign {
+        left: auto;
+        right: 16px;
+        top: calc(50% + 12vw);
+        transform: none;
+    }
+
+    .js .hero:not(.loaded) .hero-sign {
+        transform: translateY(16px);
+    }
+}
+
+/* =========================================================
+   ABOUT (colour portrait card + About copy)
+   Default = stacked layout (phones, reduced motion, no JS).
+   .intro.pinned = desktop scroll scene driven by main.js
+   ========================================================= */
 .intro {
     position: relative;
+    z-index: 1;
+    background: var(--bg);
+    box-shadow: 0 -30px 80px rgba(0, 0, 0, .35);
 }
 
 .intro-pin {
     position: relative;
-    padding: 28px 20px 40px;
-}
-
-.dot-name {
-    display: block;
-    width: 100%;
-    position: relative;
-    z-index: 2;
+    padding: 64px 20px 48px;
 }
 
 .intro-photo {
@@ -1074,7 +1349,7 @@ main {
     position: relative;
     width: min(76vw, 360px);
     aspect-ratio: 4 / 5;
-    margin: 36px auto 30px;
+    margin: 12px auto 30px;
     z-index: 1;
 }
 
@@ -1102,43 +1377,10 @@ main {
 .br-bl { bottom: calc(-1 * var(--o)); left: calc(-1 * var(--o)); border-bottom-width: 1.5px; border-left-width: 1.5px; }
 .br-br { bottom: calc(-1 * var(--o)); right: calc(-1 * var(--o)); border-bottom-width: 1.5px; border-right-width: 1.5px; }
 
-.intro-bottom {
-    display: grid;
-    gap: 14px;
-    position: relative;
-    z-index: 2;
-}
-
-.intro-tagline {
-    margin: 0;
-    font-family: "Anton", var(--display);
-    font-size: clamp(1.9rem, 3vw, 2.7rem);
-    line-height: 1.02;
-    text-transform: uppercase;
-    letter-spacing: .005em;
-}
-
-.intro-tagline span {
-    color: var(--accent);
-}
-
-.intro-blurb,
-.intro-meta {
-    margin: 0;
-    color: var(--muted);
-    font-size: .95rem;
-    line-height: 1.6;
-    max-width: 30em;
-}
-
-.intro-scroll {
-    display: none;
-}
-
 .about {
     position: relative;
     z-index: 2;
-    margin-top: 56px;
+    margin-top: 40px;
 }
 
 .about-kicker {
@@ -1179,7 +1421,6 @@ main {
 /* ---------- pinned desktop scene ---------- */
 .intro.pinned {
     height: 300vh;
-    margin-top: -68px; /* start under the sticky header */
 }
 
 .intro.pinned .intro-pin {
@@ -1190,14 +1431,6 @@ main {
     overflow: hidden;
 }
 
-.intro.pinned .dot-name {
-    position: absolute;
-    left: 32px;
-    top: 92px;
-    width: auto;
-    will-change: opacity, transform;
-}
-
 .intro.pinned .intro-photo {
     position: absolute;
     margin: 0;
@@ -1205,34 +1438,11 @@ main {
     will-change: left, top, width, height;
 }
 
-.intro.pinned .intro-bottom {
-    position: absolute;
-    left: 32px;
-    right: 32px;
-    bottom: 34px;
-    grid-template-columns: 1.3fr 1fr 1fr auto;
-    align-items: end;
-    gap: 32px;
-    will-change: opacity, transform;
-}
-
-.intro.pinned .intro-scroll {
-    display: block;
-    padding: 6px 0 6px 12px;
-    border-left: 1px solid var(--border);
-    color: var(--muted);
-    font-size: .85rem;
-}
-
-.intro.pinned .intro-scroll:hover {
-    color: var(--text);
-}
-
 .intro.pinned .about {
     position: absolute;
     left: 32px;
-    bottom: 112px;
-    margin: 0;
+    top: 50%;
+    margin: -100px 0 0;
     width: min(560px, 40vw);
     opacity: 0;
     will-change: opacity, transform;
