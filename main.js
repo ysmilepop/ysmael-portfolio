@@ -522,8 +522,8 @@ const dotName = (function () {
         return slot;
     });
 
-    let on = false, vh = 0, R = 0, stepPx = 0, active = -1, ticking = false;
-    const STEP_DEG = 17;
+    let on = false, mobile = false, vh = 0, R = 0, stepPx = 0, active = -1, ticking = false;
+    let STEP_DEG = 17;
 
     function enable() {
         if (on) return;
@@ -547,23 +547,40 @@ const dotName = (function () {
         });
         slots.forEach(s => s.remove());
         scene.style.height = '';
+        scene.classList.toggle('mobile', false);
     }
 
     function layout() {
-        vh = window.innerHeight;
-        const want = window.innerWidth >= 900 && vh >= 560 && !reduceMotion;
+        vh = document.documentElement.clientHeight;
+        const vw = document.documentElement.clientWidth;
+        const want = vh >= 480 && !reduceMotion;
         want ? enable() : disable();
         if (!on) return;
-        stepPx = vh * 0.75;
+        mobile = vw < 900;
+        scene.classList.toggle('mobile', mobile);
+        stepPx = vh * (mobile ? 0.6 : 0.75);
         scene.style.height = vh + (N - 1) * stepPx + 'px';
-        R = vh * 0.85;
-        const edgeX = Math.min(300, window.innerWidth * 0.2); // where the arc's right edge sits
-        const cx = edgeX - R;
+        let cx, cy;
+        if (mobile) {
+            // arc across the top: circle centre far above, lowest point just under the header
+            R = vw * 1.15;
+            STEP_DEG = 15;
+            const arcY = 112;
+            cx = vw / 2;
+            cy = arcY - R;
+        } else {
+            // arc on the left: circle centre far to the left, right edge in view
+            R = vh * 0.85;
+            STEP_DEG = 17;
+            const edgeX = Math.min(300, vw * 0.2);
+            cx = edgeX - R;
+            cy = vh / 2;
+        }
         ring.style.width = ring.style.height = R * 2 + 'px';
         ring.style.left = cx - R + 'px';
-        ring.style.top = vh / 2 - R + 'px';
+        ring.style.top = cy - R + 'px';
         center.style.left = cx + 'px';
-        center.style.top = vh / 2 + 'px';
+        center.style.top = cy + 'px';
         update();
     }
 
@@ -614,7 +631,9 @@ const dotName = (function () {
         const f = p * (N - 1);
         items.forEach((it, i) => {
             const d = i - f;
-            it.style.transform = `rotate(${d * STEP_DEG}deg) translateX(${R}px) translateY(-50%)`;
+            it.style.transform = mobile
+                ? `rotate(${90 + d * STEP_DEG}deg) translateX(${R}px) rotate(-90deg) translateX(-50%)`
+                : `rotate(${d * STEP_DEG}deg) translateX(${R}px) translateY(-50%)`;
             it.style.opacity = Math.max(0, 1 - Math.abs(d) * 0.28).toFixed(3);
         });
         setActive(Math.round(f));

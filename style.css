@@ -1533,3 +1533,109 @@ a.pscene-link:hover {
     width: min(150px, 20vh);
     height: min(150px, 20vh);
 }
+
+/* ---------- Projects scene: phone layout ----------
+   arc across the top, card in the middle, details underneath */
+.pscene.mobile .pscene-head {
+    display: none;
+}
+
+.pscene.mobile .wheel-item {
+    flex-direction: column;
+    gap: 10px;
+}
+
+.pscene.mobile .wheel-node {
+    margin: -4.5px 0 0;
+}
+
+.pscene.mobile .wheel-num {
+    font-size: 1.2rem;
+}
+
+.pscene.mobile .wheel-item.active .wheel-num {
+    font-size: 1.35rem;
+}
+
+.pscene.mobile .pscene-stage {
+    top: 178px;
+    left: 50%;
+    right: auto;
+    width: min(76vw, 320px);
+    height: min(26vh, 230px);
+    transform: translateX(-50%);
+}
+
+.pscene.mobile .pscene-count {
+    top: -24px;
+}
+
+.pscene.mobile .pslot .card-cover img {
+    max-height: min(140px, 17vh);
+    border-radius: 22px;
+}
+
+.pscene.mobile .pslot .card-cover svg {
+    width: min(96px, 12vh);
+    height: min(96px, 12vh);
+}
+
+.pscene.mobile .pscene-info {
+    top: calc(178px + min(26vh, 230px) + 26px);
+    left: 22px;
+    right: 22px;
+    width: auto;
+    transform: none;
+}
+
+.pscene.mobile .pscene-step {
+    margin-bottom: 8px;
+    font-size: .74rem;
+}
+
+.pscene.mobile .pscene-title {
+    font-size: clamp(1.9rem, 8.5vw, 2.4rem);
+}
+
+.pscene.mobile .pscene-meta {
+    margin-top: 8px;
+    font-size: .8rem;
+}
+
+.pscene.mobile .pscene-desc {
+    margin: 10px 0 14px;
+    font-size: .92rem;
+    line-height: 1.5;
+    color: #bdb7cc;
+}
+
+.pscene.mobile .pscene-info .chips li {
+    padding: 4px 11px;
+    font-size: .76rem;
+}
+
+.pscene.mobile .pscene-link {
+    margin-top: 16px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #4a4360;
+    font-size: .92rem;
+}
+
+/* shorter phones: smaller card, description capped at four lines */
+@media (max-height: 760px) {
+    .pscene.mobile .pscene-stage {
+        top: 160px;
+        height: 20vh;
+    }
+
+    .pscene.mobile .pscene-info {
+        top: calc(160px + 20vh + 20px);
+    }
+
+    .pscene.mobile .pscene-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 4;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
