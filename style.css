@@ -1008,3 +1008,203 @@ main {
         transform: none !important;
     }
 }
+
+/* =========================================================
+   FLOATING DOCK
+   ========================================================= */
+.dock {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    z-index: 60;
+    transform: translate(-50%, 140%);
+    opacity: 0;
+    transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .4s;
+    pointer-events: none;
+}
+
+.dock.show {
+    transform: translate(-50%, 0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.dock-list {
+    list-style: none;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 64px;
+    margin: 0;
+    padding: 0 12px 10px;
+    border-radius: 20px;
+    background: rgba(28, 24, 38, .78);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .7);
+}
+
+.dock-sep {
+    align-self: center;
+    width: 1px;
+    height: 28px;
+    margin: 0 2px 2px;
+    background: var(--border);
+}
+
+.dock-item {
+    --s: 40px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: #2a2438;
+    color: #d6d1e3;
+    transition: background .2s, color .2s;
+}
+
+.dock-item svg {
+    width: calc(var(--s) * .5);
+    height: calc(var(--s) * .5);
+}
+
+.dock-item:hover,
+.dock-item:focus-visible {
+    background: #3a3250;
+    color: #fff;
+}
+
+/* tooltip label */
+.dock-item::after {
+    content: attr(data-label);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 6px);
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font: 500 .78rem var(--font);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s, transform .2s;
+}
+
+.dock-item:hover::after,
+.dock-item:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.dock-toggle {
+    display: none;
+}
+
+/* leave room so the dock never covers the footer */
+.footer {
+    padding-bottom: 110px;
+}
+
+/* ---------- Mobile: collapsed button that expands upward ---------- */
+@media (max-width: 768px) {
+    .dock {
+        left: auto;
+        right: 16px;
+        bottom: 16px;
+        transform: translateY(140%);
+    }
+
+    .dock.show {
+        transform: none;
+    }
+
+    .dock-toggle {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: rgba(28, 24, 38, .9);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        color: var(--text);
+        cursor: pointer;
+        box-shadow: 0 12px 30px -10px rgba(0, 0, 0, .7);
+        transition: transform .3s;
+    }
+
+    .dock-toggle[aria-expanded="true"] {
+        transform: rotate(180deg);
+    }
+
+    .dock-list {
+        position: absolute;
+        right: 4px;
+        bottom: 64px;
+        flex-direction: column-reverse;
+        align-items: center;
+        height: auto;
+        gap: 10px;
+        padding: 0;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        pointer-events: none;
+    }
+
+    .dock-list li {
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity .25s, transform .25s;
+    }
+
+    .dock.open .dock-list {
+        pointer-events: auto;
+    }
+
+    .dock.open .dock-list li {
+        opacity: 1;
+        transform: none;
+    }
+
+    .dock-sep {
+        display: none;
+    }
+
+    .dock-item {
+        --s: 44px;
+        background: rgba(42, 36, 56, .95);
+        border: 1px solid var(--border);
+    }
+
+    .dock-item::after {
+        left: auto;
+        right: calc(100% + 10px);
+        bottom: 50%;
+        transform: translate(6px, 50%);
+    }
+
+    .dock.open .dock-item::after {
+        opacity: 1;
+        transform: translate(0, 50%);
+    }
+
+    .footer {
+        padding-bottom: 96px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock {
+        transition: none;
+    }
+}

@@ -204,3 +204,63 @@ if (finePointer && !reduceMotion) {
         kick();
     });
 })();
+
+// Floating dock: appears after the hero, icons magnify near the cursor (desktop),
+// collapses into an expandable button on small screens
+(function floatingDock() {
+    const dock = document.getElementById('dock');
+    if (!dock) return;
+    const list = document.getElementById('dock-list');
+    const toggleBtn = document.getElementById('dock-toggle');
+    const items = [...dock.querySelectorAll('.dock-item')];
+
+    // show once the visitor scrolls past most of the hero
+    const updateVisible = () => dock.classList.toggle('show', window.scrollY > window.innerHeight * 0.5);
+    window.addEventListener('scroll', updateVisible, { passive: true });
+    updateVisible();
+
+    // mobile expand / collapse
+    const setOpen = open => {
+        dock.classList.toggle('open', open);
+        toggleBtn.setAttribute('aria-expanded', String(open));
+        toggleBtn.setAttribute('aria-label', open ? 'Close quick links' : 'Open quick links');
+        [...list.children].forEach((li, i, all) => {
+            li.style.transitionDelay = `${(open ? i : all.length - 1 - i) * 35}ms`;
+        });
+    };
+    toggleBtn.addEventListener('click', () => setOpen(!dock.classList.contains('open')));
+    items.forEach(a => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('click', e => { if (!dock.contains(e.target)) setOpen(false); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+
+    // desktop magnification
+    if (!finePointer || reduceMotion) return;
+    const BASE = 40, MAX = 76, RANGE = 150;
+    const size = items.map(() => BASE);
+    const target = items.map(() => BASE);
+    let mouseX = null, running = false;
+
+    const tick = () => {
+        let moving = false;
+        items.forEach((el, i) => {
+            const d = target[i] - size[i];
+            if (Math.abs(d) > 0.1) moving = true;
+            size[i] += d * 0.2;
+            el.style.setProperty('--s', `${size[i].toFixed(2)}px`);
+        });
+        running = moving;
+        if (moving) requestAnimationFrame(tick);
+    };
+    const update = () => {
+        items.forEach((el, i) => {
+            if (mouseX === null) { target[i] = BASE; return; }
+            const r = el.getBoundingClientRect();
+            const dist = Math.abs(mouseX - (r.left + r.width / 2));
+            const t = Math.max(0, 1 - dist / RANGE);
+            target[i] = BASE + (MAX - BASE) * (0.5 - Math.cos(t * Math.PI) / 2);
+        });
+        if (!running) { running = true; requestAnimationFrame(tick); }
+    };
+    list.addEventListener('pointermove', e => { mouseX = e.clientX; update(); });
+    list.addEventListener('pointerleave', () => { mouseX = null; update(); });
+})();
