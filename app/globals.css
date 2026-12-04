@@ -20,8 +20,13 @@
     box-sizing: border-box;
 }
 
+/* No sideways scrolling: glows and off-screen pieces (lamp beams, the
+   tucked-away dock) are cut at the screen edge. "clip" (not "hidden")
+   stops phones from panning sideways without breaking the sticky header. */
 html {
     scroll-padding-top: 80px;
+    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 body {
@@ -33,6 +38,8 @@ body {
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
 }
 
 img {
