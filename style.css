@@ -1287,14 +1287,14 @@ main {
     }
 
     .hero-figure {
-        width: 112vw;
+        width: 106vw;
         height: auto;
         bottom: 5%;
-        transform: translateX(-47%);
+        transform: translateX(-53%);
     }
 
     .js .hero:not(.loaded) .hero-figure {
-        transform: translateX(-47%) translateY(6%) scale(1.04);
+        transform: translateX(-53%) translateY(6%) scale(1.04);
     }
 
     .hero-name {
@@ -1848,5 +1848,53 @@ a.pscene-link:hover {
         -webkit-line-clamp: 4;
         -webkit-box-orient: vertical;
         overflow: hidden;
+    }
+}
+
+/* ---------- hero: silhouette + glowing laptop screen ---------- */
+.hero-figure {
+    aspect-ratio: 1388 / 1013;
+}
+
+.hero-figure img,
+.hero-screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-screen {
+    overflow: visible;
+    filter: drop-shadow(0 0 12px rgba(167, 139, 250, .55)) drop-shadow(0 0 34px rgba(167, 139, 250, .25));
+}
+
+.scr-panel {
+    animation: scr-flicker 5s infinite;
+}
+
+.scr-code {
+    opacity: .85;
+}
+
+.scr-cursor {
+    animation: scr-blink 1.06s steps(1) infinite;
+}
+
+@keyframes scr-blink {
+    50% { opacity: 0; }
+}
+
+@keyframes scr-flicker {
+    0%, 46%, 49%, 100% { opacity: 1; }
+    47% { opacity: .78; }
+    48% { opacity: .95; }
+    88% { opacity: .9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scr-panel,
+    .scr-cursor {
+        animation: none;
     }
 }
