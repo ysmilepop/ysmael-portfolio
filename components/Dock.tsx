@@ -8,9 +8,6 @@ const line = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinec
 
 const ITEMS: ({ href: string; label: string; icon: React.ReactNode; external?: boolean } | 'sep')[] = [
     { href: '#top', label: 'Home', icon: <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="m3 11 9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg> },
-    { href: '#about', label: 'About', icon: <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg> },
-    { href: '#projects', label: 'Projects', icon: <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><path d="M3 13h18" /></svg> },
-    { href: '#skills', label: 'Skills', icon: <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="m8 7-5 5 5 5" /><path d="m16 7 5 5-5 5" /><path d="m14 4-4 16" /></svg> },
     { href: '#contact', label: 'Contact', icon: <svg viewBox="0 0 24 24" {...line} aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg> },
     'sep',
     { href: SOCIALS.github, label: 'GitHub', icon: <GitHubIcon />, external: true },
