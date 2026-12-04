@@ -66,60 +66,7 @@ document.getElementById('year').textContent = new Date().getFullYear();
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// Text generate: reveal the hero heading word by word
-(function textGenerate() {
-    const h1 = document.querySelector('[data-generate]');
-    if (!h1 || reduceMotion) return;
-    let i = 0;
-    const wrap = node => {
-        [...node.childNodes].forEach(child => {
-            if (child.nodeType === Node.TEXT_NODE) {
-                const frag = document.createDocumentFragment();
-                child.textContent.split(/(\s+)/).forEach(part => {
-                    if (!part) return;
-                    if (/^\s+$/.test(part)) { frag.append(part); return; }
-                    const w = document.createElement('span');
-                    w.className = 'tg-word';
-                    w.textContent = part;
-                    w.style.animationDelay = `${120 + i++ * 90}ms`;
-                    frag.append(w);
-                });
-                child.replaceWith(frag);
-            } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
-                wrap(child);
-            }
-        });
-    };
-    wrap(h1);
-
-    // keep one continuous gradient across the gradient words
-    const grad = h1.querySelector('.grad');
-    const syncGradient = () => {
-        if (!grad) return;
-        const g = grad.getBoundingClientRect();
-        grad.querySelectorAll('.tg-word').forEach(w => {
-            const r = w.getBoundingClientRect();
-            w.style.setProperty('--gw', `${g.width}px`);
-            w.style.setProperty('--gx', `${g.left - r.left}px`);
-        });
-    };
-    syncGradient();
-    window.addEventListener('resize', syncGradient);
-    document.fonts && document.fonts.ready.then(syncGradient);
-})();
-
 if (finePointer && !reduceMotion) {
-    // Hero spotlight follows the cursor
-    const heroBg = document.querySelector('.hero-bg');
-    if (heroBg) {
-        window.addEventListener('pointermove', e => {
-            const r = heroBg.getBoundingClientRect();
-            if (e.clientY > r.bottom) return;
-            heroBg.style.setProperty('--mx', `${e.clientX - r.left}px`);
-            heroBg.style.setProperty('--my', `${e.clientY - r.top}px`);
-        }, { passive: true });
-    }
-
     // 3D tilt cards: tilt toward the cursor and lift inner layers
     const MAX_TILT = 12;
     document.querySelectorAll('[data-tilt]').forEach(card => {
@@ -161,49 +108,6 @@ if (finePointer && !reduceMotion) {
         });
     });
 }
-
-// Comet card: smooth (spring-like) tilt + glare on the hero photo
-(function cometCard() {
-    const card = document.querySelector('[data-comet]');
-    if (!card || !finePointer || reduceMotion) return;
-    const MAX = 12;
-    const target = { rx: 0, ry: 0, gx: 50, gy: 50, go: 0 };
-    const cur = { ...target };
-    let running = false;
-
-    const tick = () => {
-        let moving = false;
-        for (const k in cur) {
-            const d = target[k] - cur[k];
-            if (Math.abs(d) > 0.01) moving = true;
-            cur[k] += d * 0.12;
-        }
-        card.style.setProperty('--rx', `${cur.rx}deg`);
-        card.style.setProperty('--ry', `${cur.ry}deg`);
-        card.style.setProperty('--cgx', `${cur.gx}%`);
-        card.style.setProperty('--cgy', `${cur.gy}%`);
-        card.style.setProperty('--go', cur.go.toFixed(3));
-        running = moving;
-        if (moving) requestAnimationFrame(tick);
-    };
-    const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
-
-    card.addEventListener('pointermove', e => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width;
-        const y = (e.clientY - r.top) / r.height;
-        target.rx = (0.5 - y) * MAX * 2;
-        target.ry = (x - 0.5) * MAX * 2;
-        target.gx = x * 100;
-        target.gy = y * 100;
-        target.go = 0.55;
-        kick();
-    });
-    card.addEventListener('pointerleave', () => {
-        Object.assign(target, { rx: 0, ry: 0, gx: 50, gy: 50, go: 0 });
-        kick();
-    });
-})();
 
 // Floating dock: appears after the hero, icons magnify near the cursor (desktop),
 // collapses into an expandable button on small screens
@@ -340,4 +244,207 @@ if (finePointer && !reduceMotion) {
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     update();
+})();
+
+/* =========================================================
+   INTRO + ABOUT
+   ========================================================= */
+const clamp01 = v => Math.min(1, Math.max(0, v));
+const easeInOut = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// Dot-matrix name: text drawn as a grid of dots that fade in left-to-right
+// and swell/glow purple around the cursor
+const dotName = (function () {
+    const canvas = document.getElementById('dot-name');
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d');
+    const LINES = ['YSMAEL', 'TANYAG'];
+    let dots = [], gap = 7, radius = 2, cssW = 0, cssH = 0, born = 0;
+    const mouse = { x: -9999, y: -9999 };
+    let running = false;
+
+    function build(targetWidth, maxHeight = Infinity) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // size the text so the longest line fills the target width
+        ctx.font = '100px Anton, Impact, sans-serif';
+        const widest = Math.max(...LINES.map(l => ctx.measureText(l).width));
+        const fontSize = Math.floor(Math.min(100 * targetWidth / widest, maxHeight / LINES.length));
+        const lineH = Math.round(fontSize * 1.0);
+        cssW = Math.ceil(widest * fontSize / 100) + 4;
+        cssH = lineH * LINES.length;
+        canvas.style.width = cssW + 'px';
+        canvas.style.height = cssH + 'px';
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // render the text off-screen and sample it on a grid
+        const off = document.createElement('canvas');
+        off.width = cssW;
+        off.height = cssH;
+        const o = off.getContext('2d');
+        o.fillStyle = '#fff';
+        o.textBaseline = 'top';
+        o.font = fontSize + 'px Anton, Impact, sans-serif';
+        LINES.forEach((l, i) => o.fillText(l, 0, i * lineH - fontSize * 0.06));
+        const img = o.getImageData(0, 0, cssW, cssH).data;
+
+        gap = Math.max(4, Math.round(fontSize / 24));
+        radius = gap * 0.3;
+        dots = [];
+        for (let y = gap / 2; y < cssH; y += gap) {
+            for (let x = gap / 2; x < cssW; x += gap) {
+                if (img[((y | 0) * cssW + (x | 0)) * 4 + 3] > 140) {
+                    dots.push({ x, y, delay: (x / cssW) * 700 + Math.random() * 350, hot: 0 });
+                }
+            }
+        }
+        born = performance.now();
+        kick();
+    }
+
+    function draw(now) {
+        ctx.clearRect(0, 0, cssW, cssH);
+        const R = gap * 14;
+        let active = false;
+        for (const d of dots) {
+            const appear = reduceMotion ? 1 : clamp01((now - born - d.delay) / 500);
+            const dist = Math.hypot(d.x - mouse.x, d.y - mouse.y);
+            const targetHot = dist < R ? 1 - dist / R : 0;
+            d.hot += (targetHot - d.hot) * 0.18;
+            if (appear < 1 || Math.abs(targetHot - d.hot) > 0.01) active = true;
+            const r = radius * appear * (1 + d.hot * 0.9);
+            if (r <= 0.05) continue;
+            ctx.fillStyle = d.hot > 0.02
+                ? 'rgb(' + Math.round(lerp(236, 167, d.hot)) + ',' + Math.round(lerp(233, 139, d.hot)) + ',' + Math.round(lerp(243, 250, d.hot)) + ')'
+                : '#ece9f3';
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        return active;
+    }
+
+    function loop(now) {
+        running = draw(now);
+        if (running) requestAnimationFrame(loop);
+    }
+    function kick() {
+        if (!running) { running = true; requestAnimationFrame(loop); }
+    }
+
+    if (finePointer && !reduceMotion) {
+        window.addEventListener('pointermove', e => {
+            const r = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - r.left;
+            mouse.y = e.clientY - r.top;
+            if (mouse.x > -200 && mouse.y > -200 && mouse.x < r.width + 200 && mouse.y < r.height + 200) kick();
+        }, { passive: true });
+    }
+    return { build };
+})();
+
+// Pinned scroll scene: full-bleed portrait shrinks into a framed card,
+// the name fades away and the About text lights up word by word
+(function introScene() {
+    const intro = document.querySelector('.intro');
+    if (!intro) return;
+    const photo = document.getElementById('intro-photo');
+    const canvas = document.getElementById('dot-name');
+    const bottom = document.getElementById('intro-bottom');
+    const about = document.getElementById('about-text');
+    const copy = about.querySelector('[data-words]');
+
+    // split About copy into words (still readable as normal text)
+    copy.innerHTML = copy.textContent.trim().split(/\s+/).map(w => '<span class="w">' + w + '</span>').join(' ');
+    const words = [...copy.querySelectorAll('.w')];
+    const lightWords = q => {
+        const n = words.length;
+        words.forEach((w, i) => { w.style.opacity = (0.18 + 0.82 * clamp01(q * n - i)).toFixed(3); });
+    };
+
+    let pinned = false, vw = 0, vh = 0, start = null, end = null, ticking = false;
+    const IMG_RATIO = 1110 / 976;
+
+    function layout() {
+        vw = window.innerWidth;
+        vh = window.innerHeight;
+        pinned = vw >= 900 && vh >= 560 && !reduceMotion;
+        intro.classList.toggle('pinned', pinned);
+        [photo, canvas, bottom, about].forEach(el => el.removeAttribute('style'));
+
+        if (pinned) {
+            const h = vh * 1.04;
+            const w = h * IMG_RATIO;
+            start = { x: vw - w * 0.8, y: vh * 0.02, w, h };
+            const aboutRight = 32 + Math.min(560, vw * 0.4);
+            const cw = Math.max(220, Math.min(vw * 0.24, vh * 0.42));
+            const ch = cw * 1.18;
+            const cx = Math.max(vw * 0.56, aboutRight + cw / 2 + 70);
+            end = { x: cx - cw / 2, y: vh * 0.5 - ch / 2 + 16, w: cw, h: ch };
+            if (dotName) dotName.build(Math.min(vw * 0.58, 1050), vh - 92 - 200);
+        } else if (dotName) {
+            dotName.build(intro.querySelector('.intro-pin').clientWidth - 40);
+        }
+        update();
+    }
+
+    function update() {
+        ticking = false;
+        if (!pinned) {
+            // stacked layout: light the About words as the paragraph scrolls up
+            const r = copy.getBoundingClientRect();
+            lightWords(reduceMotion ? 1 : clamp01((vh * 0.85 - r.top) / (vh * 0.55)));
+            return;
+        }
+        const r = intro.getBoundingClientRect();
+        const p = clamp01(-r.top / (r.height - vh));
+
+        // 1) portrait morphs from full-bleed to a framed card
+        const a = easeInOut(clamp01(p / 0.42));
+        photo.style.left = lerp(start.x, end.x, a) + 'px';
+        photo.style.top = lerp(start.y, end.y, a) + 'px';
+        photo.style.width = lerp(start.w, end.w, a) + 'px';
+        photo.style.height = lerp(start.h, end.h, a) + 'px';
+        photo.style.setProperty('--fade', (1 - a) * 32 + '%');
+
+        // 2) name + hero copy fade up and away
+        const out = clamp01(a * 1.8);
+        canvas.style.opacity = 1 - out;
+        canvas.style.transform = 'translateY(' + (-out * 60) + 'px)';
+        bottom.style.opacity = 1 - out;
+        bottom.style.transform = 'translateY(' + (-out * 30) + 'px)';
+        bottom.style.pointerEvents = out > 0.5 ? 'none' : '';
+
+        // 3) corner brackets close in around the card
+        const f = clamp01((p - 0.3) / 0.15);
+        photo.style.setProperty('--f', f);
+        photo.style.setProperty('--o', 14 + 46 * (1 - f) + 'px');
+
+        // 4) About fades in, then its words light up with scroll
+        const ab = clamp01((p - 0.38) / 0.1);
+        about.style.opacity = ab;
+        about.style.transform = 'translateY(' + (1 - ab) * 30 + 'px)';
+        lightWords(clamp01((p - 0.46) / 0.44));
+    }
+
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    let resizeT;
+    window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(layout, 120); });
+
+    // "About" links jump to the point where the About text is showing
+    document.querySelectorAll('a[href="#about"], a[href="#about-text"]').forEach(link => {
+        link.addEventListener('click', e => {
+            if (!pinned) return;
+            e.preventDefault();
+            const top = intro.offsetTop + (intro.offsetHeight - vh) * 0.75;
+            window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+        });
+    });
+
+    // wait for Anton so the dots are sampled from the right font
+    const ready = document.fonts ? document.fonts.load('100px Anton').catch(() => {}) : Promise.resolve();
+    ready.then(layout);
 })();
