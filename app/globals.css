@@ -623,7 +623,20 @@ h3 {
         var(--surface);
 }
 
+/* closed iris before the script takes over (avatar centre = 64px pad + 48px) */
+.js .contact-card {
+    clip-path: circle(60px at 50% 112px);
+    will-change: clip-path;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .contact-card {
+        clip-path: none;
+    }
+}
+
 .contact-avatar {
+    position: relative;
     margin: 0 auto 20px;
     border-radius: 50%;
     border: 3px solid var(--accent);
