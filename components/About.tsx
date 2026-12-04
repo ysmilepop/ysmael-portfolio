@@ -46,14 +46,24 @@ export default function About() {
             photo.removeAttribute('style');
             about.removeAttribute('style');
             if (pinned) {
-                // card on the right, 4:5, beside the About copy
-                const aboutRight = 32 + Math.min(560, vw * 0.4);
+                // text and card share the header's side margins, so the scene
+                // spans the same width as the nav instead of hugging the left
+                const logo = document.querySelector('.nav-logo');
+                const pad = Math.max(32, logo ? logo.getBoundingClientRect().left : 32);
+                const aw = Math.min(560, vw * 0.4);
+                const aboutRight = pad + aw;
                 const cw = Math.max(260, Math.min(vw * 0.3, (vh * 0.72) / 1.25));
                 const ch = cw * 1.25;
-                const cx = Math.max(vw * 0.6, aboutRight + cw / 2 + 80);
+                const midY = vh * 0.5 + 16;
+                // card's right edge lines up with the nav's right edge
+                const cx = Math.max(document.documentElement.clientWidth - pad - cw / 2, aboutRight + cw / 2 + 80);
                 Object.assign(photo.style, {
-                    left: cx - cw / 2 + 'px', top: vh * 0.5 - ch / 2 + 16 + 'px', width: cw + 'px', height: ch + 'px',
+                    left: cx - cw / 2 + 'px', top: midY - ch / 2 + 'px', width: cw + 'px', height: ch + 'px',
                 });
+                // About copy centred on the card, nudged a little above it
+                about.style.left = pad + 'px';
+                about.style.width = aw + 'px';
+                about.style.top = Math.max(90, midY - about.offsetHeight / 2 - 24) + 'px';
             }
             render();
         };
@@ -142,7 +152,11 @@ export default function About() {
         );
 
         layout();
+        // the copy's height (used to centre it) changes once web fonts load
+        let alive = true;
+        document.fonts?.ready.then(() => { if (alive) layout(); });
         return () => {
+            alive = false;
             unregister();
             io.disconnect();
             cancelAnimationFrame(raf);
