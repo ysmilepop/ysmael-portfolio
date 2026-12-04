@@ -148,34 +148,301 @@ h3 {
     background: var(--accent);
 }
 
+/* menu button: a round chip with two bars that turn into an X */
 .menu-toggle {
     display: none;
-    background: none;
-    border: 0;
-    padding: 10px;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .06);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
     cursor: pointer;
+    transition: background .3s, border-color .3s, transform .2s;
+}
+
+.menu-toggle:active {
+    transform: scale(.94);
 }
 
 .menu-toggle span {
-    display: block;
-    width: 24px;
+    position: absolute;
+    left: 13px;
+    width: 18px;
     height: 2px;
-    margin: 5px 0;
     background: var(--text);
     border-radius: 2px;
-    transition: transform .3s, opacity .3s;
+    transition: transform .45s cubic-bezier(.7, 0, .2, 1), width .45s cubic-bezier(.7, 0, .2, 1), top .45s cubic-bezier(.7, 0, .2, 1);
+}
+
+.menu-toggle span:nth-child(1) {
+    top: 17px;
+}
+
+.menu-toggle span:nth-child(2) {
+    top: 25px;
+    width: 11px;
+}
+
+.menu-toggle[aria-expanded="true"] {
+    background: var(--text);
+    border-color: var(--text);
+}
+
+.menu-toggle[aria-expanded="true"] span {
+    top: 21px;
+    width: 18px;
+    background: #15121c;
 }
 
 .menu-toggle[aria-expanded="true"] span:nth-child(1) {
-    transform: translateY(7px) rotate(45deg);
+    transform: rotate(45deg);
 }
 
 .menu-toggle[aria-expanded="true"] span:nth-child(2) {
-    opacity: 0;
+    transform: rotate(-45deg);
 }
 
-.menu-toggle[aria-expanded="true"] span:nth-child(3) {
-    transform: translateY(-7px) rotate(-45deg);
+/* ---------- full-screen phone menu ----------
+   Opens as a circle growing from the menu button; links slide up out of
+   their own line masks, one after another. */
+.mnav {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .mnav {
+        --ease: cubic-bezier(.7, 0, .2, 1);
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        inset: 0;
+        z-index: 49;
+        padding: 96px 24px calc(28px + env(safe-area-inset-bottom));
+        background: #0c0a12;
+        clip-path: circle(0px at calc(100% - 42px) 34px);
+        visibility: hidden;
+        transition: clip-path .75s var(--ease), visibility 0s linear .75s;
+        overflow: hidden auto;
+    }
+
+    .mnav.open {
+        clip-path: circle(150% at calc(100% - 42px) 34px);
+        visibility: visible;
+        transition: clip-path .85s var(--ease), visibility 0s;
+    }
+
+    .mnav-glow {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            radial-gradient(60% 40% at 100% 0%, rgba(167, 139, 250, .28), transparent 70%),
+            radial-gradient(70% 45% at 0% 100%, rgba(244, 114, 182, .14), transparent 70%),
+            linear-gradient(rgba(255, 255, 255, .03) 1px, transparent 1px) 0 0 / 100% 44px;
+        opacity: 0;
+        transition: opacity .6s ease;
+    }
+
+    .mnav.open .mnav-glow {
+        opacity: 1;
+        transition-delay: .25s;
+    }
+
+    .mnav-kicker {
+        position: relative;
+        display: flex;
+        justify-content: space-between;
+        margin: 0 0 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+        color: var(--muted);
+        font-size: .72rem;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        opacity: 0;
+        transition: opacity .4s ease;
+    }
+
+    .mnav.open .mnav-kicker {
+        opacity: 1;
+        transition-delay: .3s;
+    }
+
+    .mnav-links {
+        position: relative;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .mnav-links li {
+        overflow: hidden; /* the line mask each link slides out of */
+        border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+
+    .mnav-links a {
+        display: block;
+        padding: 10px 0;
+        color: var(--text);
+    }
+
+    .mnav-in {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        transform: translateY(110%);
+        transition: transform .5s var(--ease);
+    }
+
+    .mnav.open .mnav-in {
+        transform: none;
+        transition: transform .8s cubic-bezier(.2, .8, .2, 1) calc(.28s + var(--i) * .07s);
+    }
+
+    .mnav-in small {
+        min-width: 22px;
+        color: var(--muted);
+        font-size: .75rem;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mnav-in b {
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2.4rem, 12vw, 3.2rem);
+        line-height: 1.1;
+        letter-spacing: -.03em;
+        transition: color .3s, transform .4s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .mnav-in svg {
+        width: 26px;
+        height: 26px;
+        margin-left: auto;
+        align-self: center;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        color: var(--muted);
+        transform: translate(-8px, 8px);
+        opacity: 0;
+        transition: transform .4s cubic-bezier(.2, .8, .2, 1), opacity .3s, color .3s;
+    }
+
+    .mnav-links a:active b,
+    .mnav-links a:hover b {
+        transform: translateX(6px);
+    }
+
+    .mnav-links a:active svg,
+    .mnav-links a:hover svg,
+    .mnav-links a.active svg {
+        opacity: 1;
+        transform: none;
+    }
+
+    .mnav-links a.active b {
+        background: linear-gradient(90deg, var(--text), var(--accent));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .mnav-links a.active small,
+    .mnav-links a.active svg {
+        color: var(--accent);
+    }
+
+    .mnav-foot {
+        position: relative;
+        margin-top: auto;
+        padding-top: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity .3s, transform .3s;
+    }
+
+    .mnav.open .mnav-foot {
+        opacity: 1;
+        transform: none;
+        transition: opacity .6s ease calc(.3s + var(--i) * .07s), transform .8s cubic-bezier(.2, .8, .2, 1) calc(.3s + var(--i) * .07s);
+    }
+
+    .mnav-mail {
+        align-self: flex-start;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #15121c;
+        font-weight: 600;
+        font-size: .95rem;
+    }
+
+    .mnav-socials {
+        list-style: none;
+        display: flex;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+    }
+
+    .mnav-socials a {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, .12);
+        color: var(--muted);
+        transition: color .2s, border-color .2s;
+    }
+
+    .mnav-socials a:active {
+        color: var(--text);
+        border-color: var(--accent);
+    }
+
+    /* header sits on top of the open menu, without its own bar. It's pinned
+       with position:fixed because locking the scroll stops sticky working. */
+    .site-header.menu-open,
+    .site-header.menu-open.scrolled {
+        position: fixed;
+        left: 0;
+        right: 0;
+        background: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        border-bottom-color: transparent;
+    }
+
+    html.menu-lock body {
+        overflow: hidden;
+    }
+
+    html.menu-lock .dock {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
+    .mnav,
+    .mnav.open,
+    .mnav-in,
+    .mnav.open .mnav-in,
+    .mnav-foot,
+    .mnav.open .mnav-foot {
+        transition: none;
+    }
 }
 
 /* ---------- BUTTONS ---------- */
@@ -711,25 +978,9 @@ h3 {
         display: block;
     }
 
+    /* phones use the full-screen .mnav menu instead */
     .nav-links {
-        position: absolute;
-        top: 68px;
-        left: 0;
-        right: 0;
-        flex-direction: column;
-        gap: 4px;
-        padding: 12px 20px 20px;
-        background: var(--bg);
-        border-bottom: 1px solid var(--border);
         display: none;
-    }
-
-    .nav-links.open {
-        display: flex;
-    }
-
-    .nav-links a {
-        padding: 12px 16px;
     }
 
     .project-grid {
