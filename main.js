@@ -264,3 +264,49 @@ if (finePointer && !reduceMotion) {
     list.addEventListener('pointermove', e => { mouseX = e.clientX; update(); });
     list.addEventListener('pointerleave', () => { mouseX = null; update(); });
 })();
+
+// Scroll-velocity marquee: drifts slowly, speeds up with scroll speed,
+// and reverses direction when scrolling up
+(function velocityMarquee() {
+    const track = document.querySelector('.marquee-track');
+    if (!track || reduceMotion) return;
+
+    // two identical halves so the loop is seamless on wide screens
+    [...track.children].forEach(el => track.append(el.cloneNode(true)));
+    track.classList.add('js-driven');
+
+    const BASE = 60;          // px per second at rest
+    const BOOST = 0.9;        // how much scroll speed adds
+    const MAX_SKEW = 8;       // degrees of lean at full speed
+    let x = 0, dir = 1, velocity = 0, smooth = 0;
+    let lastY = window.scrollY, lastT = performance.now();
+    // loop distance = where the cloned half starts (includes the flex gap)
+    const firstClone = track.children[track.children.length / 2];
+    const measure = () => firstClone.offsetLeft - track.children[0].offsetLeft;
+    let half = measure();
+
+    window.addEventListener('resize', () => { half = measure(); });
+    document.fonts && document.fonts.ready.then(() => { half = measure(); });
+
+    const frame = now => {
+        const dt = Math.min((now - lastT) / 1000, 0.05);
+        lastT = now;
+
+        const y = window.scrollY;
+        velocity = dt > 0 ? (y - lastY) / dt : 0;   // px/s, + when scrolling down
+        lastY = y;
+        smooth += (velocity - smooth) * 0.12;
+
+        if (Math.abs(smooth) > 20) dir = smooth > 0 ? 1 : -1;
+        const speed = BASE + Math.abs(smooth) * BOOST;
+
+        x -= dir * speed * dt;
+        if (x <= -half) x += half;
+        if (x > 0) x -= half;
+
+        const skew = Math.max(-MAX_SKEW, Math.min(MAX_SKEW, -smooth / 250));
+        track.style.transform = `translate3d(${x}px,0,0) skewX(${skew}deg)`;
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+})();

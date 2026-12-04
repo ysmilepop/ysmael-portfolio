@@ -1208,3 +1208,9 @@ main {
         transition: none;
     }
 }
+
+/* ---------- Scroll-velocity marquee ---------- */
+.marquee-track.js-driven {
+    animation: none;
+    will-change: transform;
+}
