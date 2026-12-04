@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     openGraph: {
         title: 'Ysmael Tanyag · Full-Stack Developer',
         description: 'Web apps, mobile apps and developer tools. See my latest projects.',
-        images: ['https://ysmilepop.github.io/Ysmael-Tanyag-Portfolio/assets/Profile_crop.jpg'],
+        images: ['https://ysmilepop.github.io/ysmael-portfolio/assets/Profile_crop.jpg'],
         type: 'website',
     },
 };

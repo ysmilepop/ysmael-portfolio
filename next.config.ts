@@ -1,6 +1,6 @@
 import type { NextConfig } from 'next';
 
-// GitHub Pages serves the site from /Ysmael-Tanyag-Portfolio, so the production
+// GitHub Pages serves the site from /ysmael-portfolio, so the production
 // build sets NEXT_PUBLIC_BASE_PATH to that (see .github/workflows/deploy.yml).
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
