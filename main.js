@@ -448,3 +448,187 @@ const dotName = (function () {
     const ready = document.fonts ? document.fonts.load('100px Anton').catch(() => {}) : Promise.resolve();
     ready.then(layout);
 })();
+
+// Projects scroll scene (desktop): pinned, with a rotating number wheel,
+// the active project's details and its 3D tilt card. Phones keep the grid.
+(function projectScene() {
+    const section = document.getElementById('projects');
+    const grid = section && section.querySelector('.project-grid');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll('.card')];
+    const N = cards.length;
+    if (N < 2) return;
+    const pad = n => String(n).padStart(2, '0');
+
+    // read each project's details from its card
+    const data = cards.map(card => {
+        const metaEl = card.querySelector('.card-meta');
+        const linkEl = card.querySelector('.card-link');
+        return {
+            title: card.querySelector('h3').textContent.trim(),
+            metaHTML: metaEl ? metaEl.innerHTML : '',
+            desc: card.querySelector('.card-body > p').textContent.trim().replace(/\s+/g, ' '),
+            chips: [...card.querySelectorAll('.chips li')].map(li => li.textContent.trim()),
+            href: card.tagName === 'A' ? card.getAttribute('href') : null,
+            linkText: linkEl ? linkEl.textContent.trim() : ''
+        };
+    });
+
+    // build the scene
+    const scene = document.createElement('div');
+    scene.className = 'pscene';
+    scene.innerHTML = `
+        <div class="pscene-pin">
+            <div class="pscene-head" aria-hidden="true">
+                <p class="kicker">02 / Work</p>
+                <p>Projects, latest first.</p>
+            </div>
+            <div class="pscene-wheel">
+                <div class="wheel-ring"></div>
+                <div class="wheel-center"></div>
+            </div>
+            <div class="pscene-info" aria-live="polite">
+                <p class="pscene-step"></p>
+                <h3 class="pscene-title"></h3>
+                <p class="pscene-meta"></p>
+                <p class="pscene-desc"></p>
+                <ul class="chips"></ul>
+                <a class="pscene-link"></a>
+            </div>
+            <div class="pscene-stage">
+                <span class="pscene-count"></span>
+            </div>
+        </div>`;
+    grid.after(scene);
+
+    const ring = scene.querySelector('.wheel-ring');
+    const center = scene.querySelector('.wheel-center');
+    const info = scene.querySelector('.pscene-info');
+    const stage = scene.querySelector('.pscene-stage');
+    const count = scene.querySelector('.pscene-count');
+
+    const items = data.map((d, i) => {
+        const item = document.createElement('div');
+        item.className = 'wheel-item';
+        item.innerHTML = `<span class="wheel-node"></span><button class="wheel-num" type="button" aria-label="Show project ${i + 1}: ${d.title}">${pad(i + 1)}</button>`;
+        item.querySelector('button').addEventListener('click', () => scrollToIndex(i));
+        center.appendChild(item);
+        return item;
+    });
+
+    const slots = cards.map(card => {
+        const slot = document.createElement('div');
+        slot.className = 'pslot';
+        return slot;
+    });
+
+    let on = false, vh = 0, R = 0, stepPx = 0, active = -1, ticking = false;
+    const STEP_DEG = 17;
+
+    function enable() {
+        if (on) return;
+        on = true;
+        section.classList.add('pscene-on');
+        cards.forEach((card, i) => {
+            card.classList.add('in');
+            slots[i].appendChild(card);
+            stage.appendChild(slots[i]);
+        });
+        active = -1;
+    }
+
+    function disable() {
+        if (!on) return;
+        on = false;
+        section.classList.remove('pscene-on');
+        cards.forEach(card => {
+            card.style.transform = '';
+            grid.appendChild(card);
+        });
+        slots.forEach(s => s.remove());
+        scene.style.height = '';
+    }
+
+    function layout() {
+        vh = window.innerHeight;
+        const want = window.innerWidth >= 900 && vh >= 560 && !reduceMotion;
+        want ? enable() : disable();
+        if (!on) return;
+        stepPx = vh * 0.75;
+        scene.style.height = vh + (N - 1) * stepPx + 'px';
+        R = vh * 0.85;
+        const edgeX = Math.min(300, window.innerWidth * 0.2); // where the arc's right edge sits
+        const cx = edgeX - R;
+        ring.style.width = ring.style.height = R * 2 + 'px';
+        ring.style.left = cx - R + 'px';
+        ring.style.top = vh / 2 - R + 'px';
+        center.style.left = cx + 'px';
+        center.style.top = vh / 2 + 'px';
+        update();
+    }
+
+    function setActive(i) {
+        if (i === active) return;
+        const first = active === -1;
+        active = i;
+        slots.forEach((s, k) => {
+            s.classList.toggle('is-active', k === i);
+            s.classList.toggle('is-prev', k < i);
+            s.inert = k !== i;
+        });
+        items.forEach((it, k) => it.classList.toggle('active', k === i));
+        count.innerHTML = `<b>${pad(i + 1)}</b> / ${pad(N)}`;
+
+        const fill = () => {
+            const d = data[i];
+            info.querySelector('.pscene-step').textContent = `Project ${pad(i + 1)}`;
+            info.querySelector('.pscene-title').textContent = d.title;
+            info.querySelector('.pscene-meta').innerHTML = d.metaHTML;
+            info.querySelector('.pscene-desc').textContent = d.desc;
+            info.querySelector('.chips').innerHTML = d.chips.map(c => `<li>${c}</li>`).join('');
+            const link = info.querySelector('.pscene-link');
+            link.textContent = d.linkText;
+            link.classList.toggle('muted', !d.href);
+            if (d.href) {
+                link.href = d.href;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.removeAttribute('tabindex');
+            } else {
+                link.removeAttribute('href');
+                link.removeAttribute('target');
+            }
+            info.classList.remove('swapping');
+        };
+        if (first) { fill(); return; }
+        info.classList.add('swapping');
+        clearTimeout(setActive.t);
+        setActive.t = setTimeout(fill, 260);
+    }
+
+    function update() {
+        ticking = false;
+        if (!on) return;
+        const r = scene.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -r.top / (scene.offsetHeight - vh)));
+        const f = p * (N - 1);
+        items.forEach((it, i) => {
+            const d = i - f;
+            it.style.transform = `rotate(${d * STEP_DEG}deg) translateX(${R}px) translateY(-50%)`;
+            it.style.opacity = Math.max(0, 1 - Math.abs(d) * 0.28).toFixed(3);
+        });
+        setActive(Math.round(f));
+    }
+
+    function scrollToIndex(i) {
+        const top = scene.getBoundingClientRect().top + window.scrollY + i * stepPx + 2;
+        window.scrollTo({ top, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    let t;
+    window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(layout, 120); });
+    layout();
+})();
