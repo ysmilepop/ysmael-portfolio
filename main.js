@@ -311,15 +311,33 @@ if (finePointer && !reduceMotion) {
     requestAnimationFrame(frame);
 })();
 
-// Lamp effect: switch the Skills lamp on when it scrolls into view
+// Lamp effect: scroll-linked. The lamp opens as Skills scrolls up the screen
+// and closes again when scrolling back, easing smoothly toward the scroll position.
 (function lamp() {
-    const el = document.getElementById('skills-lamp');
-    if (!el) return;
-    if (!('IntersectionObserver' in window)) { el.classList.add('on'); return; }
-    const io = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-            if (e.isIntersecting) { el.classList.add('on'); io.disconnect(); }
-        });
-    }, { threshold: 0.4 });
-    io.observe(el);
+    const el = document.getElementById("skills-lamp");
+    if (!el || reduceMotion) return;
+    let cur = 0, target = 0, running = false;
+
+    const progress = () => {
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        // 0 when the lamp top reaches the bottom of the screen, 1 at 30% from the top
+        const t = (vh - r.top) / (vh * 0.7);
+        const c = Math.min(1, Math.max(0, t));
+        return c * c * (3 - 2 * c); // smoothstep
+    };
+    const tick = () => {
+        cur += (target - cur) * 0.14;
+        if (Math.abs(target - cur) < 0.001) cur = target;
+        el.style.setProperty("--p", cur.toFixed(4));
+        running = cur !== target;
+        if (running) requestAnimationFrame(tick);
+    };
+    const update = () => {
+        target = progress();
+        if (!running) { running = true; requestAnimationFrame(tick); }
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
 })();

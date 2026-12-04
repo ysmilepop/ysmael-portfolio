@@ -1242,24 +1242,29 @@ main {
     pointer-events: none;
 }
 
+/* --p goes 0 -> 1 as the section scrolls into view (set in main.js) */
+.lamp {
+    --p: 0;
+}
+
 /* the bright tube */
 .lamp-line {
     height: 2px;
-    width: 14rem;
+    width: calc(14rem + (min(30rem, 86vw) - 14rem) * var(--p));
     transform: translateX(-50%);
     border-radius: 2px;
     background: linear-gradient(90deg, transparent, #c4b5fd 15%, #fff 50%, #c4b5fd 85%, transparent);
-    box-shadow: 0 0 12px 2px rgba(167, 139, 250, .8), 0 0 40px 6px rgba(167, 139, 250, .35);
-    transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s;
+    box-shadow:
+        0 0 calc(6px + 8px * var(--p)) 2px rgba(167, 139, 250, .8),
+        0 0 calc(16px + 30px * var(--p)) 6px rgba(167, 139, 250, .35);
     z-index: 3;
 }
 
 /* light cones spreading down from the tube */
 .lamp-beam {
-    width: 15rem;
+    width: calc(15rem + (min(30rem, 46vw) - 15rem) * var(--p));
     height: 14rem;
-    opacity: .55;
-    transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s, opacity 1s .2s;
+    opacity: calc(.35 + .65 * var(--p));
     -webkit-mask-composite: source-in;
     mask-composite: intersect;
 }
@@ -1281,30 +1286,27 @@ main {
 .lamp-glow {
     width: 26rem;
     height: 13rem;
-    transform: translateX(-50%) scaleX(.5);
-    opacity: .5;
+    transform: translateX(-50%) scaleX(calc(.4 + .6 * var(--p)));
+    opacity: calc(.3 + .7 * var(--p));
     background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(167, 139, 250, .55), transparent 70%);
     filter: blur(14px);
-    transition: transform 1s cubic-bezier(.2, .7, .2, 1) .2s, opacity 1s .2s;
 }
 
 .lamp-core {
-    width: 12rem;
+    width: calc(10rem + (min(20rem, 70vw) - 10rem) * var(--p));
     height: 5rem;
     transform: translate(-50%, -8%);
     background: radial-gradient(ellipse at 50% 30%, rgba(221, 214, 254, .55), transparent 70%);
     filter: blur(20px);
-    opacity: .6;
-    transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s, opacity 1s .2s;
+    opacity: calc(.3 + .7 * var(--p));
 }
 
 .lamp-text {
     position: relative;
     z-index: 2;
     padding-top: 70px;
-    opacity: .3;
-    transform: translateY(40px);
-    transition: opacity .9s ease .35s, transform .9s cubic-bezier(.2, .7, .2, 1) .35s;
+    opacity: calc(.25 + .75 * var(--p));
+    transform: translateY(calc(48px * (1 - var(--p))));
 }
 
 .lamp-text h2 {
@@ -1315,35 +1317,8 @@ main {
     font-size: clamp(2.6rem, 6vw, 4.2rem);
 }
 
-/* lit state (added when the section scrolls into view) */
-.lamp.on .lamp-line {
-    width: min(30rem, 86vw);
-}
-
-.lamp.on .lamp-beam {
-    width: min(30rem, 46vw);
-    opacity: 1;
-}
-
-.lamp.on .lamp-glow {
-    transform: translateX(-50%) scaleX(1);
-    opacity: 1;
-}
-
-.lamp.on .lamp-core {
-    width: min(20rem, 70vw);
-    opacity: 1;
-}
-
-.lamp.on .lamp-text {
-    opacity: 1;
-    transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .lamp .lamp-line { width: min(30rem, 86vw); }
-    .lamp .lamp-beam { width: min(30rem, 46vw); opacity: 1; }
-    .lamp .lamp-glow { transform: translateX(-50%); opacity: 1; }
-    .lamp .lamp-core { width: min(20rem, 70vw); opacity: 1; }
-    .lamp .lamp-text { opacity: 1; transform: none; }
+    .lamp {
+        --p: 1 !important;
+    }
 }
