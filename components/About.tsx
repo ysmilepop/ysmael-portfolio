@@ -8,20 +8,24 @@ const COPY =
     'I build the systems behind the screen: insurance portals, policy APIs and reporting tools by day, and on my own time, apps like a code security scanner and an offline expense tracker. I like taking messy real-world workflows and making them feel simple.';
 const WORDS = COPY.split(' ');
 
-type Rect = { x: number; y: number; w: number; h: number };
-
-// About scene (desktop): pinned; the colour portrait settles into a framed
-// card, corner brackets close in, and the About words light up with scroll.
-// Phones and reduced motion get a stacked layout.
+// About: the photo is revealed through a mask that opens from a small pill
+// into the full card while the image zooms out with a parallax drift.
+// Scroll speed bends it: faster scrolling skews and stretches the photo and
+// rounds the mask, then it springs back. Desktop pins the scene; phones
+// reveal it as the photo scrolls into view.
 export default function About() {
     const sectionRef = useRef<HTMLElement>(null);
     const photoRef = useRef<HTMLElement>(null);
+    const maskRef = useRef<HTMLDivElement>(null);
+    const imgRef = useRef<HTMLImageElement>(null);
     const aboutRef = useRef<HTMLDivElement>(null);
     const copyRef = useRef<HTMLParagraphElement>(null);
 
     useEffect(() => {
         const intro = sectionRef.current!;
         const photo = photoRef.current!;
+        const mask = maskRef.current!;
+        const img = imgRef.current!;
         const about = aboutRef.current!;
         const copy = copyRef.current!;
         const words = [...copy.querySelectorAll<HTMLSpanElement>('.w')];
@@ -32,40 +36,7 @@ export default function About() {
             words.forEach((w, i) => { w.style.opacity = (0.18 + 0.82 * clamp01(q * n - i)).toFixed(3); });
         };
 
-        let pinned = false, vw = 0, vh = 0, ticking = false;
-        let start: Rect = { x: 0, y: 0, w: 0, h: 0 }, end: Rect = start;
-
-        const update = () => {
-            ticking = false;
-            if (!pinned) {
-                // stacked layout: light the words as the paragraph scrolls up
-                const r = copy.getBoundingClientRect();
-                lightWords(reduce ? 1 : clamp01((vh * 0.85 - r.top) / (vh * 0.55)));
-                return;
-            }
-            const r = intro.getBoundingClientRect();
-            // starts while the section is still sliding up over the hero
-            const p = clamp01((vh - r.top) / r.height);
-
-            // 1) portrait settles from large to a framed card
-            const a = easeInOut(clamp01((p - 0.08) / 0.34));
-            photo.style.left = lerp(start.x, end.x, a) + 'px';
-            photo.style.top = lerp(start.y, end.y, a) + 'px';
-            photo.style.width = lerp(start.w, end.w, a) + 'px';
-            photo.style.height = lerp(start.h, end.h, a) + 'px';
-            photo.style.setProperty('--fade', (1 - a) * 32 + '%');
-
-            // 2) corner brackets close in around the card
-            const f = clamp01((p - 0.32) / 0.12);
-            photo.style.setProperty('--f', String(f));
-            photo.style.setProperty('--o', 14 + 46 * (1 - f) + 'px');
-
-            // 3) About fades in, then its words light up with scroll
-            const ab = clamp01((p - 0.3) / 0.1);
-            about.style.opacity = String(ab);
-            about.style.transform = `translateY(${(1 - ab) * 30}px)`;
-            lightWords(clamp01((p - 0.4) / 0.42));
-        };
+        let pinned = false, vw = 0, vh = 0;
 
         const layout = () => {
             vw = window.innerWidth;
@@ -75,21 +46,92 @@ export default function About() {
             photo.removeAttribute('style');
             about.removeAttribute('style');
             if (pinned) {
+                // card on the right, 4:5, beside the About copy
                 const aboutRight = 32 + Math.min(560, vw * 0.4);
-                const cw = Math.max(220, Math.min(vw * 0.24, vh * 0.42));
-                const ch = cw * 1.18;
-                const cx = Math.max(vw * 0.56, aboutRight + cw / 2 + 70);
-                end = { x: cx - cw / 2, y: vh * 0.5 - ch / 2 + 16, w: cw, h: ch };
-                const sw = cw * 1.5, sh = ch * 1.5;
-                start = { x: cx - sw / 2, y: vh * 0.5 - sh / 2 + 90, w: sw, h: sh };
+                const cw = Math.max(260, Math.min(vw * 0.3, (vh * 0.72) / 1.25));
+                const ch = cw * 1.25;
+                const cx = Math.max(vw * 0.6, aboutRight + cw / 2 + 80);
+                Object.assign(photo.style, {
+                    left: cx - cw / 2 + 'px', top: vh * 0.5 - ch / 2 + 16 + 'px', width: cw + 'px', height: ch + 'px',
+                });
             }
-            update();
+            render();
         };
 
-        const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+        // scroll speed, smoothed (px/s; + when scrolling down)
+        let lastY = window.scrollY, lastT = performance.now(), vel = 0;
+
+        const render = () => {
+            if (reduce) {
+                mask.style.clipPath = 'none';
+                lightWords(1);
+                return;
+            }
+            const speed = Math.max(-1, Math.min(1, vel / 2600));
+            const s = Math.abs(speed);
+
+            let reveal: number, drift: number, bracket: number;
+            if (pinned) {
+                const r = intro.getBoundingClientRect();
+                // runs from when the section starts sliding over the hero to its end
+                const p = clamp01((vh - r.top) / r.height);
+                reveal = easeInOut(clamp01((p - 0.05) / 0.36));
+                drift = p;
+                bracket = clamp01((p - 0.36) / 0.12);
+                const ab = clamp01((p - 0.28) / 0.1);
+                about.style.opacity = String(ab);
+                about.style.transform = `translateY(${(1 - ab) * 30}px)`;
+                lightWords(clamp01((p - 0.4) / 0.42));
+            } else {
+                const pr = photo.getBoundingClientRect();
+                reveal = easeInOut(clamp01((vh * 0.95 - pr.top) / (vh * 0.6)));
+                drift = clamp01((vh - pr.top) / (vh + pr.height));
+                bracket = clamp01((reveal - 0.8) / 0.2);
+                const cr = copy.getBoundingClientRect();
+                lightWords(clamp01((vh * 0.85 - cr.top) / (vh * 0.55)));
+            }
+
+            // 1) mask opens from a pill to the full card; corners round up with speed
+            const ty = lerp(41, 0, reveal), tx = lerp(30, 0, reveal);
+            const radius = lerp(500, 18, reveal) + s * 90;
+            mask.style.clipPath = `inset(${ty}% ${tx}% ${ty}% ${tx}% round ${radius.toFixed(1)}px)`;
+
+            // 2) photo zooms out and drifts; speed adds lean and stretch
+            const scale = lerp(1.35, 1.06, reveal) + s * 0.06;
+            img.style.transform =
+                `translate3d(0, ${lerp(5, -5, drift).toFixed(2)}%, 0) scale(${scale.toFixed(4)}, ${(scale + s * 0.05).toFixed(4)}) skewY(${(-speed * 3.5).toFixed(2)}deg)`;
+
+            // 3) corner brackets close in after the reveal and kick out with speed
+            photo.style.setProperty('--f', bracket.toFixed(3));
+            photo.style.setProperty('--o', (14 + 46 * (1 - bracket) + s * 16).toFixed(1) + 'px');
+        };
+
+        // run every frame while the section is on screen (speed needs a steady clock)
+        let raf = 0, visible = false;
+        const frame = (now: number) => {
+            const dt = Math.min((now - lastT) / 1000, 0.05);
+            lastT = now;
+            const y = window.scrollY;
+            const v = dt > 0 ? (y - lastY) / dt : 0;
+            lastY = y;
+            vel += (v - vel) * 0.12;
+            if (Math.abs(vel) < 1) vel = 0;
+            render();
+            if (visible) raf = requestAnimationFrame(frame);
+        };
+        const io = new IntersectionObserver(([entry]) => {
+            const was = visible;
+            visible = entry.isIntersecting;
+            if (visible && !was) {
+                lastY = window.scrollY;
+                lastT = performance.now();
+                raf = requestAnimationFrame(frame);
+            }
+        });
+        io.observe(intro);
+
         let resizeT = 0;
         const onResize = () => { clearTimeout(resizeT); resizeT = window.setTimeout(layout, 120); };
-        window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize);
 
         // "About" links land where the About text is showing
@@ -102,8 +144,9 @@ export default function About() {
         layout();
         return () => {
             unregister();
+            io.disconnect();
+            cancelAnimationFrame(raf);
             clearTimeout(resizeT);
-            window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onResize);
             intro.classList.remove('pinned');
         };
@@ -113,8 +156,10 @@ export default function About() {
         <section className="intro" id="about" aria-label="About" ref={sectionRef}>
             <div className="intro-pin">
                 <figure className="intro-photo" ref={photoRef}>
-                    <img src={asset('/assets/profile-color.webp')} alt="Portrait of Ysmael Tanyag" width={1110} height={976}
-                        loading="lazy" />
+                    <div className="ip-mask" ref={maskRef}>
+                        <img ref={imgRef} src={asset('/assets/about-cafe.webp')}
+                            alt="Ysmael smiling at a café table by a big window" width={1000} height={1250} loading="lazy" />
+                    </div>
                     <span className="br br-tl" aria-hidden="true"></span>
                     <span className="br br-tr" aria-hidden="true"></span>
                     <span className="br br-bl" aria-hidden="true"></span>

@@ -1348,19 +1348,39 @@ main {
     --o: 12px;
     --fade: 0%;
     position: relative;
-    width: min(76vw, 360px);
+    width: min(84vw, 420px);
     aspect-ratio: 4 / 5;
     margin: 12px auto 30px;
     z-index: 1;
 }
 
-.intro-photo img {
+/* the photo shows through a clip-path mask that main scroll code opens up */
+.ip-mask {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #1c1826;
+    will-change: clip-path;
+}
+
+.js .ip-mask {
+    clip-path: inset(41% 30% 41% 30% round 500px);
+}
+
+.ip-mask img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 8%;
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent 100%);
+    object-position: 48% 42%;
+    transform-origin: 50% 45%;
+    will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .js .ip-mask {
+        clip-path: none;
+    }
 }
 
 /* camera-style corner brackets */
@@ -1436,7 +1456,6 @@ main {
     position: absolute;
     margin: 0;
     aspect-ratio: auto;
-    will-change: left, top, width, height;
 }
 
 .intro.pinned .about {
