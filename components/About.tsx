@@ -74,13 +74,14 @@ export default function About() {
         const render = () => {
             if (reduce) {
                 mask.style.clipPath = 'none';
+                intro.style.setProperty('--sp', '1');
                 lightWords(1);
                 return;
             }
             const speed = Math.max(-1, Math.min(1, vel / 2600));
             const s = Math.abs(speed);
 
-            let reveal: number, drift: number, bracket: number;
+            let reveal: number, drift: number, bracket: number, spot: number;
             if (pinned) {
                 const r = intro.getBoundingClientRect();
                 // runs from when the section starts sliding over the hero to its end
@@ -92,6 +93,8 @@ export default function About() {
                 about.style.opacity = String(ab);
                 about.style.transform = `translateY(${(1 - ab) * 30}px)`;
                 lightWords(clamp01((p - 0.4) / 0.42));
+                // spotlight sweeps in just ahead of the About copy
+                spot = easeInOut(clamp01((p - 0.2) / 0.22));
             } else {
                 const pr = photo.getBoundingClientRect();
                 reveal = easeInOut(clamp01((vh * 0.95 - pr.top) / (vh * 0.6)));
@@ -99,7 +102,9 @@ export default function About() {
                 bracket = clamp01((reveal - 0.8) / 0.2);
                 const cr = copy.getBoundingClientRect();
                 lightWords(clamp01((vh * 0.85 - cr.top) / (vh * 0.55)));
+                spot = easeInOut(clamp01((vh * 0.9 - pr.top) / (vh * 0.5)));
             }
+            intro.style.setProperty('--sp', spot.toFixed(3));
 
             // 1) mask opens from a pill to the full card; corners round up with speed
             const ty = lerp(41, 0, reveal), tx = lerp(30, 0, reveal);
@@ -169,6 +174,9 @@ export default function About() {
     return (
         <section className="intro" id="about" aria-label="About" ref={sectionRef}>
             <div className="intro-pin">
+                <div className="ab-grid" aria-hidden="true"></div>
+                <div className="ab-spot" aria-hidden="true"></div>
+                <div className="ab-spot ab-spot-2" aria-hidden="true"></div>
                 <figure className="intro-photo" ref={photoRef}>
                     <div className="ip-mask" ref={maskRef}>
                         <img ref={imgRef} src={asset('/assets/about-cafe.webp')}

@@ -1481,6 +1481,71 @@ main {
 .intro-pin {
     position: relative;
     padding: 64px 20px 48px;
+    overflow: hidden;
+}
+
+/* Spotlight: a soft beam that sweeps in from the top-left corner as the
+   About copy arrives (--sp: 0 → 1, set from scroll), over a faint grid. */
+.ab-spot,
+.ab-grid {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.ab-grid {
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 25% 35%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 25% 35%, #000 20%, transparent 75%);
+    opacity: calc(var(--sp, 0) * .9);
+}
+
+.ab-spot {
+    left: 0;
+    top: 0;
+    width: max(1100px, 95vw);
+    height: max(300px, 34vw);
+    transform-origin: 0 0;
+    opacity: var(--sp, 0);
+    transform:
+        rotate(28deg)
+        translate(calc(-48% + var(--sp, 0) * 22%), calc(-55% + var(--sp, 0) * 15%))
+        scale(calc(.5 + var(--sp, 0) * .5));
+    will-change: transform, opacity;
+}
+
+.ab-spot::before,
+.ab-spot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+}
+
+/* wide soft cone + a brighter core */
+.ab-spot::before {
+    background: radial-gradient(closest-side, rgba(226, 218, 255, .26), rgba(167, 139, 250, .1) 55%, transparent);
+}
+
+.ab-spot::after {
+    inset: 34% 6% 34% 0;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .24), transparent);
+}
+
+.ab-spot-2 {
+    left: auto;
+    right: 0;
+    transform-origin: 100% 0;
+    height: max(240px, 26vw);
+    opacity: calc(var(--sp, 0) * .55);
+    transform:
+        rotate(-24deg)
+        translate(calc(48% - var(--sp, 0) * 22%), calc(-60% + var(--sp, 0) * 15%))
+        scale(calc(.5 + var(--sp, 0) * .5));
 }
 
 .intro-photo {
