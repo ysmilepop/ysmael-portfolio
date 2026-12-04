@@ -1096,7 +1096,7 @@ main {
     height: min(72%, 80vh);
     width: auto;
     max-width: none;
-    transform: translateX(-46%);
+    transform: translateX(-40%);
     transition: opacity 1.2s ease, transform 1.6s cubic-bezier(.2, .7, .2, 1);
 }
 
@@ -1253,7 +1253,7 @@ main {
 
 .js .hero:not(.loaded) .hero-figure {
     opacity: 0;
-    transform: translateX(-46%) translateY(6%) scale(1.04);
+    transform: translateX(-40%) translateY(6%) scale(1.04);
 }
 
 .js .hero:not(.loaded) .hero-tagline {
@@ -1287,13 +1287,14 @@ main {
     }
 
     .hero-figure {
-        height: min(62%, 520px);
-        bottom: 6%;
-        transform: translateX(-44%);
+        width: 112vw;
+        height: auto;
+        bottom: 5%;
+        transform: translateX(-47%);
     }
 
     .js .hero:not(.loaded) .hero-figure {
-        transform: translateX(-44%) translateY(6%) scale(1.04);
+        transform: translateX(-47%) translateY(6%) scale(1.04);
     }
 
     .hero-name {
