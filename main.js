@@ -59,3 +59,105 @@ copyBtn.addEventListener('click', async () => {
 });
 
 document.getElementById('year').textContent = new Date().getFullYear();
+
+/* =========================================================
+   EFFECTS
+   ========================================================= */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+// Text generate: reveal the hero heading word by word
+(function textGenerate() {
+    const h1 = document.querySelector('[data-generate]');
+    if (!h1 || reduceMotion) return;
+    let i = 0;
+    const wrap = node => {
+        [...node.childNodes].forEach(child => {
+            if (child.nodeType === Node.TEXT_NODE) {
+                const frag = document.createDocumentFragment();
+                child.textContent.split(/(\s+)/).forEach(part => {
+                    if (!part) return;
+                    if (/^\s+$/.test(part)) { frag.append(part); return; }
+                    const w = document.createElement('span');
+                    w.className = 'tg-word';
+                    w.textContent = part;
+                    w.style.animationDelay = `${120 + i++ * 90}ms`;
+                    frag.append(w);
+                });
+                child.replaceWith(frag);
+            } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== 'BR') {
+                wrap(child);
+            }
+        });
+    };
+    wrap(h1);
+
+    // keep one continuous gradient across the gradient words
+    const grad = h1.querySelector('.grad');
+    const syncGradient = () => {
+        if (!grad) return;
+        const g = grad.getBoundingClientRect();
+        grad.querySelectorAll('.tg-word').forEach(w => {
+            const r = w.getBoundingClientRect();
+            w.style.setProperty('--gw', `${g.width}px`);
+            w.style.setProperty('--gx', `${g.left - r.left}px`);
+        });
+    };
+    syncGradient();
+    window.addEventListener('resize', syncGradient);
+    document.fonts && document.fonts.ready.then(syncGradient);
+})();
+
+if (finePointer && !reduceMotion) {
+    // Hero spotlight follows the cursor
+    const heroBg = document.querySelector('.hero-bg');
+    if (heroBg) {
+        window.addEventListener('pointermove', e => {
+            const r = heroBg.getBoundingClientRect();
+            if (e.clientY > r.bottom) return;
+            heroBg.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            heroBg.style.setProperty('--my', `${e.clientY - r.top}px`);
+        }, { passive: true });
+    }
+
+    // 3D tilt cards: tilt toward the cursor and lift inner layers
+    const MAX_TILT = 12;
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+        let frame = 0;
+        card.addEventListener('pointerenter', () => {
+            card.classList.add('is-tilting');
+            card.style.transition = 'transform .12s ease-out, border-color .25s, box-shadow .25s';
+        });
+        card.addEventListener('pointermove', e => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const r = card.getBoundingClientRect();
+                const x = (e.clientX - r.left) / r.width;
+                const y = (e.clientY - r.top) / r.height;
+                card.style.transform =
+                    `perspective(1000px) rotateX(${(0.5 - y) * MAX_TILT}deg) rotateY(${(x - 0.5) * MAX_TILT}deg)`;
+                card.style.setProperty('--gx', `${x * 100}%`);
+                card.style.setProperty('--gy', `${y * 100}%`);
+            });
+        });
+        card.addEventListener('pointerleave', () => {
+            cancelAnimationFrame(frame);
+            card.classList.remove('is-tilting');
+            card.style.transition = 'transform .6s cubic-bezier(.2,.7,.2,1), border-color .25s, box-shadow .25s';
+            card.style.transform = '';
+        });
+    });
+
+    // Spotlight border on skill groups and contact card
+    document.querySelectorAll('.spotlight').forEach(el => {
+        el.addEventListener('pointermove', e => {
+            const r = el.getBoundingClientRect();
+            el.style.setProperty('--sx', `${e.clientX - r.left}px`);
+            el.style.setProperty('--sy', `${e.clientY - r.top}px`);
+        });
+        el.addEventListener('pointerleave', () => {
+            el.style.removeProperty('--sx');
+            el.style.removeProperty('--sy');
+        });
+    });
+}

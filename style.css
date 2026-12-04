@@ -378,12 +378,10 @@ h3 {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    overflow: hidden;
     transition: transform .25s, border-color .25s, box-shadow .25s;
 }
 
 .card-linked:hover {
-    transform: translateY(-6px);
     border-color: var(--accent);
     box-shadow: 0 20px 40px -20px rgba(167, 139, 250, .45);
 }
@@ -392,18 +390,13 @@ h3 {
     display: grid;
     place-items: center;
     height: 190px;
-    overflow: hidden;
+    border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
 }
 
 .card-cover img {
     max-height: 130px;
     width: auto;
     border-radius: 18px;
-    transition: transform .35s;
-}
-
-.card-linked:hover .card-cover img {
-    transform: scale(1.06);
 }
 
 .cover-codescan {
@@ -645,10 +638,6 @@ h3 {
     transform: none;
 }
 
-.card-linked.reveal.in:hover {
-    transform: translateY(-6px);
-}
-
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 860px) {
     .hero {
@@ -722,5 +711,212 @@ h3 {
     .reveal {
         opacity: 1;
         transform: none;
+    }
+}
+
+/* =========================================================
+   EFFECTS
+   ========================================================= */
+
+/* ---------- Hero spotlight + dot grid ---------- */
+main {
+    position: relative;
+}
+
+.hero-bg {
+    position: absolute;
+    inset: -68px 0 auto 0;
+    height: calc(100vh + 68px);
+    min-height: 720px;
+    pointer-events: none;
+    z-index: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .09) 1px, transparent 1px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+}
+
+.hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(500px circle at var(--mx, 70%) var(--my, 30%), rgba(167, 139, 250, .18), transparent 60%);
+    transition: background .1s;
+}
+
+.hero {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- Text generate (hero heading) ---------- */
+.tg-word {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(8px);
+    animation: tg-in .6s ease forwards;
+}
+
+.grad .tg-word {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    background-size: var(--gw, 100%) 100%;
+    background-position: var(--gx, 0) 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+@keyframes tg-in {
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+/* ---------- 3D tilt cards ---------- */
+[data-tilt] {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+[data-tilt] .card-cover,
+[data-tilt] .card-body {
+    transform-style: preserve-3d;
+}
+
+[data-tilt] .card-cover img,
+[data-tilt] .card-cover svg,
+[data-tilt] h3,
+[data-tilt] p,
+[data-tilt] .chips,
+[data-tilt] .card-meta,
+[data-tilt] .card-link {
+    transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+
+[data-tilt].is-tilting .card-cover img,
+[data-tilt].is-tilting .card-cover svg {
+    transform: translateZ(70px);
+}
+
+[data-tilt].is-tilting .card-meta {
+    transform: translateZ(30px);
+}
+
+[data-tilt].is-tilting h3 {
+    transform: translateZ(55px);
+}
+
+[data-tilt].is-tilting p {
+    transform: translateZ(40px);
+}
+
+[data-tilt].is-tilting .chips {
+    transform: translateZ(30px);
+}
+
+[data-tilt].is-tilting .card-link {
+    transform: translateZ(45px);
+}
+
+/* glare that follows the cursor */
+[data-tilt]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(400px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .08), transparent 45%);
+    transition: opacity .3s;
+}
+
+[data-tilt].is-tilting::after {
+    opacity: 1;
+}
+
+.card {
+    position: relative;
+}
+
+/* ---------- Spotlight border (skills + contact) ---------- */
+.spotlight {
+    position: relative;
+    isolation: isolate;
+}
+
+.spotlight::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(260px circle at var(--sx, -999px) var(--sy, -999px), var(--accent), transparent 70%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(320px circle at var(--sx, -999px) var(--sy, -999px), rgba(167, 139, 250, .10), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* ---------- Moving border on primary CTA ---------- */
+.btn-glow {
+    position: relative;
+    isolation: isolate;
+}
+
+.btn-glow::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: conic-gradient(from var(--angle, 0deg), transparent 0 70%, var(--accent-2) 85%, #fff 92%, transparent 100%);
+    z-index: -1;
+    animation: spin-border 3s linear infinite;
+}
+
+.btn-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    z-index: -1;
+}
+
+.btn-glow:hover::after {
+    background: #c4b5fd;
+}
+
+@property --angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes spin-border {
+    to {
+        --angle: 360deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tg-word {
+        opacity: 1;
+        filter: none;
+    }
+
+    [data-tilt] {
+        transform: none !important;
     }
 }
