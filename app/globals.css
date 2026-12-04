@@ -9,8 +9,9 @@
     --accent-2: #f472b6;
     --radius: 20px;
     --maxw: 1120px;
-    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --display: "Space Grotesk", var(--font);
+    --font: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --display: var(--font-grotesk), "Space Grotesk", var(--font);
+    --anton: var(--font-anton), "Anton", Impact, sans-serif;
 }
 
 *,
@@ -20,7 +21,6 @@
 }
 
 html {
-    scroll-behavior: smooth;
     scroll-padding-top: 80px;
 }
 
@@ -1400,7 +1400,7 @@ main {
 }
 
 .about-kicker b {
-    font-family: "Anton", var(--display);
+    font-family: var(--anton);
     font-weight: 400;
     font-size: 1.35rem;
     color: var(--text);
