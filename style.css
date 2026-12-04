@@ -273,26 +273,114 @@ h3 {
     animation: rise .9s cubic-bezier(.2, .7, .2, 1) both;
 }
 
-.hero-photo::before {
-    content: "";
-    position: absolute;
-    inset: -14px;
-    border-radius: calc(var(--radius) + 14px);
-    background: linear-gradient(140deg, rgba(167, 139, 250, .5), rgba(244, 114, 182, .3) 60%, transparent);
-    filter: blur(28px);
-    z-index: -1;
+/* ---------- Comet card (hero photo) ---------- */
+.hero-photo {
+    perspective: 1000px;
 }
 
-.hero-photo img {
+.comet {
+    --rx: 0deg;
+    --ry: 0deg;
+    --cgx: 50%;
+    --cgy: 50%;
+    --go: 0;
+    position: relative;
+    transform: rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style: preserve-3d;
+    will-change: transform;
+    border-radius: 24px;
+    box-shadow:
+        rgba(0, 0, 0, .01) 0 520px 146px 0,
+        rgba(0, 0, 0, .04) 0 333px 133px 0,
+        rgba(0, 0, 0, .26) 0 83px 83px 0,
+        rgba(0, 0, 0, .29) 0 21px 46px 0;
+}
+
+.comet-inner {
+    position: relative;
+    padding: 10px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, #2a2438, #16131e 60%);
+    border: 1px solid #3a3250;
+    overflow: hidden;
+}
+
+.comet-photo {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 5;
-    max-height: 560px;
+    max-height: 480px;
     object-fit: cover;
     object-position: center 20%;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
+    border-radius: 16px;
 }
+
+.comet-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 8px 6px;
+    font-family: var(--display);
+}
+
+.comet-caption strong {
+    display: block;
+    font-size: 1rem;
+    letter-spacing: .01em;
+}
+
+.comet-caption small {
+    display: block;
+    color: var(--muted);
+    font: 500 .8rem var(--font);
+}
+
+.comet-tag {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #463e5c;
+    color: var(--accent);
+    font: 600 .72rem var(--font);
+    letter-spacing: .12em;
+}
+
+.comet-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+    opacity: var(--go);
+    background: radial-gradient(circle at var(--cgx) var(--cgy), rgba(255, 255, 255, .9) 10%, rgba(255, 255, 255, .75) 20%, rgba(255, 255, 255, 0) 80%);
+    transition: opacity .3s;
+    z-index: 2;
+}
+
+/* touch screens: slow idle sway instead of cursor tilt */
+@media (hover: none), (pointer: coarse) {
+    .comet {
+        animation: comet-sway 7s ease-in-out infinite;
+    }
+
+    .comet-glare {
+        opacity: .25;
+        animation: comet-shine 7s ease-in-out infinite;
+    }
+}
+
+@keyframes comet-sway {
+    0%, 100% { transform: rotateX(4deg) rotateY(-6deg); }
+    50% { transform: rotateX(-3deg) rotateY(6deg); }
+}
+
+@keyframes comet-shine {
+    0%, 100% { --cgx: 20%; --cgy: 20%; }
+    50% { --cgx: 80%; --cgy: 60%; }
+}
+
+@property --cgx { syntax: "<percentage>"; initial-value: 50%; inherits: true; }
+@property --cgy { syntax: "<percentage>"; initial-value: 50%; inherits: true; }
 
 @keyframes rise {
     from {
@@ -651,7 +739,7 @@ h3 {
         order: -1;
     }
 
-    .hero-photo img {
+    .comet-photo {
         aspect-ratio: 1;
         object-position: center 15%;
     }

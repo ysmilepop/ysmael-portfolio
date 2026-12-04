@@ -161,3 +161,46 @@ if (finePointer && !reduceMotion) {
         });
     });
 }
+
+// Comet card: smooth (spring-like) tilt + glare on the hero photo
+(function cometCard() {
+    const card = document.querySelector('[data-comet]');
+    if (!card || !finePointer || reduceMotion) return;
+    const MAX = 12;
+    const target = { rx: 0, ry: 0, gx: 50, gy: 50, go: 0 };
+    const cur = { ...target };
+    let running = false;
+
+    const tick = () => {
+        let moving = false;
+        for (const k in cur) {
+            const d = target[k] - cur[k];
+            if (Math.abs(d) > 0.01) moving = true;
+            cur[k] += d * 0.12;
+        }
+        card.style.setProperty('--rx', `${cur.rx}deg`);
+        card.style.setProperty('--ry', `${cur.ry}deg`);
+        card.style.setProperty('--cgx', `${cur.gx}%`);
+        card.style.setProperty('--cgy', `${cur.gy}%`);
+        card.style.setProperty('--go', cur.go.toFixed(3));
+        running = moving;
+        if (moving) requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+
+    card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        target.rx = (0.5 - y) * MAX * 2;
+        target.ry = (x - 0.5) * MAX * 2;
+        target.gx = x * 100;
+        target.gy = y * 100;
+        target.go = 0.55;
+        kick();
+    });
+    card.addEventListener('pointerleave', () => {
+        Object.assign(target, { rx: 0, ry: 0, gx: 50, gy: 50, go: 0 });
+        kick();
+    });
+})();
