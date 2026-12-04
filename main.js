@@ -310,3 +310,16 @@ if (finePointer && !reduceMotion) {
     };
     requestAnimationFrame(frame);
 })();
+
+// Lamp effect: switch the Skills lamp on when it scrolls into view
+(function lamp() {
+    const el = document.getElementById('skills-lamp');
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) { el.classList.add('on'); return; }
+    const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) { el.classList.add('on'); io.disconnect(); }
+        });
+    }, { threshold: 0.4 });
+    io.observe(el);
+})();

@@ -1214,3 +1214,136 @@ main {
     animation: none;
     will-change: transform;
 }
+
+/* =========================================================
+   LAMP EFFECT (Skills header)
+   ========================================================= */
+.lamp {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 40px;
+    margin-bottom: 48px;
+    isolation: isolate;
+}
+
+.lamp-light {
+    position: relative;
+    width: 100%;
+    height: 0;
+}
+
+.lamp-light > span {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    pointer-events: none;
+}
+
+/* the bright tube */
+.lamp-line {
+    height: 2px;
+    width: 14rem;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: linear-gradient(90deg, transparent, #c4b5fd 15%, #fff 50%, #c4b5fd 85%, transparent);
+    box-shadow: 0 0 12px 2px rgba(167, 139, 250, .8), 0 0 40px 6px rgba(167, 139, 250, .35);
+    transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s;
+    z-index: 3;
+}
+
+/* light cones spreading down from the tube */
+.lamp-beam {
+    width: 15rem;
+    height: 14rem;
+    opacity: .55;
+    transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s, opacity 1s .2s;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.lamp-beam-left {
+    transform: translateX(-100%);
+    background: conic-gradient(from 70deg at 50% 0%, rgba(167, 139, 250, .75) 0deg, transparent 120deg, transparent 360deg);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%), linear-gradient(to right, transparent, #000 45%);
+    mask-image: linear-gradient(to bottom, #000, transparent 85%), linear-gradient(to right, transparent, #000 45%);
+}
+
+.lamp-beam-right {
+    background: conic-gradient(from 290deg at 50% 0%, transparent 0deg, transparent 240deg, rgba(167, 139, 250, .75) 360deg);
+    -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%), linear-gradient(to left, transparent, #000 45%);
+    mask-image: linear-gradient(to bottom, #000, transparent 85%), linear-gradient(to left, transparent, #000 45%);
+}
+
+/* soft wide glow + hot core */
+.lamp-glow {
+    width: 26rem;
+    height: 13rem;
+    transform: translateX(-50%) scaleX(.5);
+    opacity: .5;
+    background: radial-gradient(ellipse 50% 60% at 50% 0%, rgba(167, 139, 250, .55), transparent 70%);
+    filter: blur(14px);
+    transition: transform 1s cubic-bezier(.2, .7, .2, 1) .2s, opacity 1s .2s;
+}
+
+.lamp-core {
+    width: 12rem;
+    height: 5rem;
+    transform: translate(-50%, -8%);
+    background: radial-gradient(ellipse at 50% 30%, rgba(221, 214, 254, .55), transparent 70%);
+    filter: blur(20px);
+    opacity: .6;
+    transition: width 1s cubic-bezier(.2, .7, .2, 1) .2s, opacity 1s .2s;
+}
+
+.lamp-text {
+    position: relative;
+    z-index: 2;
+    padding-top: 70px;
+    opacity: .3;
+    transform: translateY(40px);
+    transition: opacity .9s ease .35s, transform .9s cubic-bezier(.2, .7, .2, 1) .35s;
+}
+
+.lamp-text h2 {
+    background: linear-gradient(180deg, #fff 20%, #a39db3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+}
+
+/* lit state (added when the section scrolls into view) */
+.lamp.on .lamp-line {
+    width: min(30rem, 86vw);
+}
+
+.lamp.on .lamp-beam {
+    width: min(30rem, 46vw);
+    opacity: 1;
+}
+
+.lamp.on .lamp-glow {
+    transform: translateX(-50%) scaleX(1);
+    opacity: 1;
+}
+
+.lamp.on .lamp-core {
+    width: min(20rem, 70vw);
+    opacity: 1;
+}
+
+.lamp.on .lamp-text {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lamp .lamp-line { width: min(30rem, 86vw); }
+    .lamp .lamp-beam { width: min(30rem, 46vw); opacity: 1; }
+    .lamp .lamp-glow { transform: translateX(-50%); opacity: 1; }
+    .lamp .lamp-core { width: min(20rem, 70vw); opacity: 1; }
+    .lamp .lamp-text { opacity: 1; transform: none; }
+}
