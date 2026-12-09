@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { projects } from '@/lib/projects';
 import { prefersReducedMotion } from '@/lib/site';
 import { registerAnchor, scrollToY } from '@/lib/smooth';
+import BackgroundPaths from './BackgroundPaths';
 import ProjectCard, { CardMeta } from './ProjectCard';
 
 const N = projects.length;
@@ -136,6 +137,7 @@ export default function Projects() {
 
             <div className={`pscene${mobile ? ' mobile' : ''}`} ref={sceneRef}>
                 <div className="pscene-pin">
+                    <BackgroundPaths />
                     <div className="pscene-head" aria-hidden="true">
                         <p className="kicker">02 / Work</p>
                         <p>Projects, latest first.</p>

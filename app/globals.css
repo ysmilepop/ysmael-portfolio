@@ -2134,6 +2134,69 @@ main {
     background-size: 28px 28px;
 }
 
+/* ---- flowing background paths behind the scene ---- */
+.bgp {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    color: #c4b5fd;
+    opacity: .8;
+    /* fade out toward the top and bottom so content stays readable */
+    -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+    mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+
+.bgp svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.bgp path {
+    stroke: currentColor;
+    stroke-opacity: var(--o);
+    stroke-linecap: round;
+    stroke-dasharray: .3 1;
+    stroke-dashoffset: 0;
+    opacity: .6;
+    animation: bgp-flow 25s linear infinite paused;
+}
+
+.bgp.bgp-run path {
+    animation-play-state: running;
+}
+
+/* the line grows to full length while its dash runs along it, then shrinks back */
+@keyframes bgp-flow {
+    0% {
+        stroke-dasharray: .3 1;
+        stroke-dashoffset: 0;
+        opacity: .6;
+    }
+
+    50% {
+        stroke-dasharray: 1 1;
+        stroke-dashoffset: -1;
+        opacity: .3;
+    }
+
+    100% {
+        stroke-dasharray: .3 1;
+        stroke-dashoffset: 0;
+        opacity: .6;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bgp path {
+        animation: none;
+        stroke-dasharray: none;
+        opacity: .35;
+    }
+}
+
 /* ---- heading, top left ---- */
 .pscene-head {
     position: absolute;

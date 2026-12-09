@@ -49,6 +49,7 @@ export default function TechText({ text }: { text: string }) {
         }));
         const specks = [...frame.querySelectorAll<HTMLElement>('.tt-speck')];
         const n = letters.length;
+        if (!n) return;
         const ctx = document.createElement('canvas').getContext('2d')!;
         let fs = 100;
 
