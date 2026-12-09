@@ -82,14 +82,13 @@ export default function About() {
             const speed = Math.max(-1, Math.min(1, vel / 2600));
             const s = Math.abs(speed);
 
-            let reveal: number, drift: number, bracket: number, spot: number;
+            let reveal: number, drift: number, spot: number;
             if (pinned) {
                 const r = intro.getBoundingClientRect();
                 // runs from when the section starts sliding over the hero to its end
                 const p = clamp01((vh - r.top) / r.height);
                 reveal = easeInOut(clamp01((p - 0.05) / 0.36));
                 drift = p;
-                bracket = clamp01((p - 0.36) / 0.12);
                 const ab = clamp01((p - 0.28) / 0.1);
                 about.style.opacity = String(ab);
                 about.style.transform = `translateY(${(1 - ab) * 30}px)`;
@@ -100,7 +99,6 @@ export default function About() {
                 const pr = photo.getBoundingClientRect();
                 reveal = easeInOut(clamp01((vh * 0.95 - pr.top) / (vh * 0.6)));
                 drift = clamp01((vh - pr.top) / (vh + pr.height));
-                bracket = clamp01((reveal - 0.8) / 0.2);
                 const cr = copy.getBoundingClientRect();
                 lightWords(clamp01((vh * 0.85 - cr.top) / (vh * 0.55)));
                 spot = easeInOut(clamp01((vh * 0.9 - pr.top) / (vh * 0.5)));
@@ -117,9 +115,6 @@ export default function About() {
             img.style.transform =
                 `translate3d(0, ${lerp(5, -5, drift).toFixed(2)}%, 0) scale(${scale.toFixed(4)}, ${(scale + s * 0.05).toFixed(4)}) skewY(${(-speed * 3.5).toFixed(2)}deg)`;
 
-            // 3) corner brackets close in after the reveal and kick out with speed
-            photo.style.setProperty('--f', bracket.toFixed(3));
-            photo.style.setProperty('--o', (14 + 46 * (1 - bracket) + s * 16).toFixed(1) + 'px');
         };
 
         // run every frame while the section is on screen (speed needs a steady clock)
@@ -183,10 +178,6 @@ export default function About() {
                         <img ref={imgRef} src={asset('/assets/about-cafe.webp')}
                             alt="Ysmael smiling at a café table by a big window" width={1000} height={1250} loading="lazy" />
                     </div>
-                    <span className="br br-tl" aria-hidden="true"></span>
-                    <span className="br br-tr" aria-hidden="true"></span>
-                    <span className="br br-bl" aria-hidden="true"></span>
-                    <span className="br br-br" aria-hidden="true"></span>
                 </figure>
 
                 <div className="about" ref={aboutRef}>

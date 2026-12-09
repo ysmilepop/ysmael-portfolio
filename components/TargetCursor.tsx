@@ -34,6 +34,7 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
     const rootRef = useRef<HTMLDivElement>(null);
     const spinRef = useRef<HTMLDivElement>(null);
     const dotRef = useRef<HTMLSpanElement>(null);
+    const tagRef = useRef<HTMLDivElement>(null);
     const labelRef = useRef<HTMLSpanElement>(null);
     const cornerRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -46,6 +47,7 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
         const spin = spinRef.current!;
         const dot = dotRef.current!;
         const label = labelRef.current!;
+        const tag = tagRef.current!;
         const corners = cornerRefs.current as HTMLSpanElement[];
         zone.classList.add('tc-zone');
 
@@ -77,6 +79,7 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
             if (nowInside !== inside) {
                 inside = nowInside;
                 root.classList.toggle('tc-show', inside);
+                tag.classList.toggle('tc-show', inside);
             }
             const target = inside ? hit!.closest<HTMLElement>('.cursor-target') : null;
 
@@ -131,11 +134,15 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
             const text = target?.dataset.cursorLabel ?? '';
             if (text !== lastLabel) { lastLabel = text; if (text) label.textContent = text; }
             root.classList.toggle('tc-locked', !!target);
+            tag.classList.toggle('tc-locked', !!target);
             // label sits above the top-left bracket (outside the spinning layer)
             const a0 = (angle * Math.PI) / 180;
             const lx0 = cur[0][0] * Math.cos(a0) - cur[0][1] * Math.sin(a0);
             const ly0 = cur[0][0] * Math.sin(a0) + cur[0][1] * Math.cos(a0);
-            label.style.transform = `translate(${lx0.toFixed(1)}px, ${(ly0 - 24).toFixed(1)}px)`;
+            // keep the tag on screen, below the header, when the target runs off the top
+            const tx = Math.min(Math.max(cx + lx0, 10), window.innerWidth - tag.offsetWidth - 10);
+            const ty = Math.max(cy + ly0 - 34, 76);
+            tag.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0)`;
 
             raf = requestAnimationFrame(step);
         };
@@ -146,7 +153,7 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
             if (e.isIntersecting && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(step); }
             else if (!e.isIntersecting && running) {
                 running = false; cancelAnimationFrame(raf);
-                inside = false; root.classList.remove('tc-show');
+                inside = false; root.classList.remove('tc-show'); tag.classList.remove('tc-show');
             }
         });
         io.observe(zone);
@@ -154,7 +161,7 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
         window.addEventListener('pointermove', onMove, { passive: true });
         window.addEventListener('pointerdown', onDown);
         window.addEventListener('pointerup', onUp);
-        const onLeave = () => { seen = false; inside = false; root.classList.remove('tc-show'); };
+        const onLeave = () => { seen = false; inside = false; root.classList.remove('tc-show'); tag.classList.remove('tc-show'); };
         document.documentElement.addEventListener('mouseleave', onLeave);
 
         return () => {
@@ -169,7 +176,7 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
     }, [on, area]);
 
     if (!on) return null;
-    return createPortal(
+    return createPortal(<>
         <div className="tcursor" ref={rootRef} aria-hidden="true">
             <div className="tc-spin" ref={spinRef}>
                 {[0, 1, 2, 3].map(i => (
@@ -177,8 +184,14 @@ export default function TargetCursor({ area }: { area: RefObject<HTMLElement | n
                 ))}
             </div>
             <span className="tc-dot" ref={dotRef}></span>
-            <span className="tc-label" ref={labelRef}></span>
-        </div>,
+        </div>
+        <div className="tc-tag" ref={tagRef} aria-hidden="true">
+            <div className="tc-tag-in">
+                <i className="tc-tag-dot"></i>
+                <span className="tc-label" ref={labelRef}></span>
+            </div>
+        </div>
+        </>,
         document.body,
     );
 }
