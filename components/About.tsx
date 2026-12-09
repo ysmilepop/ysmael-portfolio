@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { asset, clamp01, easeInOut, lerp, prefersReducedMotion } from '@/lib/site';
 import { registerAnchor } from '@/lib/smooth';
+import TargetCursor from './TargetCursor';
 
 const COPY =
     'I build the systems behind the screen: insurance portals, policy APIs and reporting tools by day, and on my own time, apps like a code security scanner and an offline expense tracker. I like taking messy real-world workflows and making them feel simple.';
@@ -178,7 +179,7 @@ export default function About() {
                 <div className="ab-spot" aria-hidden="true"></div>
                 <div className="ab-spot ab-spot-2" aria-hidden="true"></div>
                 <figure className="intro-photo" ref={photoRef}>
-                    <div className="ip-mask" ref={maskRef}>
+                    <div className="ip-mask cursor-target" data-cursor-label="Ysmael" ref={maskRef}>
                         <img ref={imgRef} src={asset('/assets/about-cafe.webp')}
                             alt="Ysmael smiling at a café table by a big window" width={1000} height={1250} loading="lazy" />
                     </div>
@@ -189,14 +190,15 @@ export default function About() {
                 </figure>
 
                 <div className="about" ref={aboutRef}>
-                    <p className="about-kicker"><span className="sq" aria-hidden="true"></span><b>01</b> About</p>
-                    <p className="about-copy" ref={copyRef}>
+                    <p className="about-kicker cursor-target" data-cursor-label="Section 01"><span className="sq" aria-hidden="true"></span><b>01</b> About</p>
+                    <p className="about-copy cursor-target" data-cursor-label="About me" ref={copyRef}>
                         {WORDS.map((w, i) => (
                             <span key={i}><span className="w">{w}</span>{i < WORDS.length - 1 ? ' ' : ''}</span>
                         ))}
                     </p>
                 </div>
             </div>
+            <TargetCursor area={sectionRef} />
         </section>
     );
 }
