@@ -2158,9 +2158,11 @@ main {
     stroke: currentColor;
     stroke-opacity: var(--o);
     stroke-linecap: round;
-    stroke-dasharray: .3 1;
-    stroke-dashoffset: 0;
-    opacity: .6;
+    /* one dash, 45% of the line long; the 1.55 gap keeps a second dash
+       from ever showing, so only the dash's position changes */
+    stroke-dasharray: .45 1.55;
+    stroke-dashoffset: .45;
+    opacity: .55;
     animation: bgp-flow 25s linear infinite paused;
 }
 
@@ -2168,24 +2170,15 @@ main {
     animation-play-state: running;
 }
 
-/* the line grows to full length while its dash runs along it, then shrinks back */
+/* the dash glides from just before the line's start to just past its end.
+   Both ends are off the line, so the loop restarts without a visible jump. */
 @keyframes bgp-flow {
-    0% {
-        stroke-dasharray: .3 1;
-        stroke-dashoffset: 0;
-        opacity: .6;
+    from {
+        stroke-dashoffset: .45;
     }
 
-    50% {
-        stroke-dasharray: 1 1;
+    to {
         stroke-dashoffset: -1;
-        opacity: .3;
-    }
-
-    100% {
-        stroke-dasharray: .3 1;
-        stroke-dashoffset: 0;
-        opacity: .6;
     }
 }
 
