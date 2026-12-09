@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { asset, clamp01, prefersReducedMotion, SOCIALS } from '@/lib/site';
+import TechText from './TechText';
 
 // Hero: grey backdrop, silhouette with a glowing laptop screen and a full-width
 // name. On scroll the hero drifts up slower than the page, the photo slower
@@ -56,16 +57,21 @@ export default function Hero() {
         window.addEventListener('resize', onResize);
 
         let alive = true;
+        let readyT = 0;
         fitName();
         update();
         document.fonts.ready.then(() => {
             if (!alive) return;
             fitName();
             requestAnimationFrame(() => hero.classList.add('loaded'));
+            // once the name has slid up, stop masking it so the tech-text
+            // frame, label and specks can reach outside its line
+            readyT = window.setTimeout(() => hero.classList.add('name-ready'), reduce ? 0 : 1500);
         });
 
         return () => {
             alive = false;
+            clearTimeout(readyT);
             clearInterval(clock);
             clearTimeout(resizeT);
             window.removeEventListener('scroll', onScroll);
@@ -124,7 +130,7 @@ export default function Hero() {
             <p className="hero-sign"><span>./PH</span><span>Laravel · Next.js</span><span>Flutter · SQL</span></p>
 
             <h1 className="hero-name" id="hero-title" aria-label="Ysmael Tanyag, full-stack developer" ref={nameRef}>
-                <span className="hn-line" aria-hidden="true">ysmael tanyag</span>
+                <TechText text="ysmael tanyag" />
             </h1>
         </section>
     );
