@@ -5,6 +5,7 @@ import { projects } from '@/lib/projects';
 import { onRealResize, prefersReducedMotion } from '@/lib/site';
 import { registerAnchor, scrollToY } from '@/lib/smooth';
 import BackgroundPaths from './BackgroundPaths';
+import LiquidCursor from './LiquidCursor';
 import ProjectCard, { CardMeta } from './ProjectCard';
 
 const N = projects.length;
@@ -177,6 +178,7 @@ export default function Projects() {
                             </div>
                         ))}
                     </div>
+                    <LiquidCursor />
                 </div>
             </div>
         </section>

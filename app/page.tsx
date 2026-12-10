@@ -8,7 +8,6 @@ import Contact from '@/components/Contact';
 import Dock from '@/components/Dock';
 import SmoothScroll from '@/components/SmoothScroll';
 import PageEffects from '@/components/PageEffects';
-import BlobCursor from '@/components/BlobCursor';
 
 export default function Home() {
     return (
@@ -30,7 +29,6 @@ export default function Home() {
             <Dock />
             <SmoothScroll />
             <PageEffects />
-            <BlobCursor />
         </>
     );
 }
