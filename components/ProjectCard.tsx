@@ -84,7 +84,7 @@ export default function ProjectCard({ project, revealed = false }: { project: Pr
     const content = (
         <>
             <div className={`card-cover ${cover.className}`} aria-hidden={cover.icon ? true : undefined}>
-                {cover.icon ? <CoverIcon icon={cover.icon} /> : <img src={asset(cover.image!)} alt={cover.alt} loading="lazy" />}
+                {cover.icon ? <CoverIcon icon={cover.icon} /> : <img src={asset(cover.image!)} alt={cover.alt} loading="lazy" decoding="async" />}
             </div>
             <div className="card-body">
                 <div className="card-meta"><CardMeta project={project} /></div>

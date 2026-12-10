@@ -21,3 +21,23 @@ export const SOCIALS = {
     facebook: 'https://www.facebook.com/ysmael.tanyag',
     instagram: 'https://www.instagram.com/_smiletanyag/',
 };
+
+/** Calls `cb` after a real resize. On touch phones the browser also reports a
+ *  resize each time the address bar hides or shows (same width, height changes
+ *  by a toolbar's worth). Rebuilding scroll scenes for that makes the page jump
+ *  mid-scroll, so those are ignored there. Returns a cleanup function. */
+export function onRealResize(cb: () => void): () => void {
+    let w = window.innerWidth, h = window.innerHeight, t = 0;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const handler = () => {
+        clearTimeout(t);
+        t = window.setTimeout(() => {
+            const nw = window.innerWidth, nh = window.innerHeight;
+            if (touch && nw === w && Math.abs(nh - h) < 160) return;
+            w = nw; h = nh;
+            cb();
+        }, 120);
+    };
+    window.addEventListener('resize', handler);
+    return () => { clearTimeout(t); window.removeEventListener('resize', handler); };
+}

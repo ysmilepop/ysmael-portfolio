@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { projects } from '@/lib/projects';
-import { prefersReducedMotion } from '@/lib/site';
+import { onRealResize, prefersReducedMotion } from '@/lib/site';
 import { registerAnchor, scrollToY } from '@/lib/smooth';
 import BackgroundPaths from './BackgroundPaths';
 import ProjectCard, { CardMeta } from './ProjectCard';
@@ -87,10 +87,8 @@ export default function Projects() {
         };
 
         const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
-        let resizeT = 0;
-        const onResize = () => { clearTimeout(resizeT); resizeT = window.setTimeout(layout, 120); };
         window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onResize);
+        const offResize = onRealResize(layout);
 
         // "Projects" links land on the first project of the pinned scene
         const unregister = registerAnchor('#projects', () => {
@@ -101,9 +99,8 @@ export default function Projects() {
         layout();
         return () => {
             unregister();
-            clearTimeout(resizeT);
+            offResize();
             window.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', onResize);
         };
     }, []);
 

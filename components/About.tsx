@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { asset, clamp01, easeInOut, lerp, prefersReducedMotion } from '@/lib/site';
+import { asset, clamp01, easeInOut, lerp, onRealResize, prefersReducedMotion } from '@/lib/site';
 import { registerAnchor } from '@/lib/smooth';
 import TargetCursor from './TargetCursor';
 
@@ -141,9 +141,7 @@ export default function About() {
         });
         io.observe(intro);
 
-        let resizeT = 0;
-        const onResize = () => { clearTimeout(resizeT); resizeT = window.setTimeout(layout, 120); };
-        window.addEventListener('resize', onResize);
+        const offResize = onRealResize(layout);
 
         // "About" links land where the About text is showing
         const unregister = registerAnchor('#about', () =>
@@ -161,8 +159,7 @@ export default function About() {
             unregister();
             io.disconnect();
             cancelAnimationFrame(raf);
-            clearTimeout(resizeT);
-            window.removeEventListener('resize', onResize);
+            offResize();
             intro.classList.remove('pinned');
         };
     }, []);
