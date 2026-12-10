@@ -2706,3 +2706,36 @@ a.pscene-link:hover {
         animation: none;
     }
 }
+
+/* ---- site cursor: white dot that inverts what it covers ---- */
+.bc-on,
+.bc-on * {
+    cursor: none !important;
+}
+
+.bc-on input,
+.bc-on textarea,
+.bc-on select,
+.bc-on [contenteditable="true"] {
+    cursor: text !important;
+}
+
+.bcursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 9998;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #fff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    will-change: transform;
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.bcursor.bc-show {
+    opacity: 1;
+}
