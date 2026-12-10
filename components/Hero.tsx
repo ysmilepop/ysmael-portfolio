@@ -21,12 +21,22 @@ export default function Hero() {
         const name = nameRef.current!;
         const reduce = prefersReducedMotion();
 
-        // size the name so it spans the full width
-        const fitName = () => {
+        // size the name so it spans the full width. The tech-text selection
+        // frame (and its label/specks) can stick out past the letters, so hide
+        // it while measuring or the name shrinks after a resize.
+        let fitW = 0;
+        const fitName = (force = true) => {
+            const vw = hero.clientWidth;
+            // phones fire resize when the address bar shows/hides: only refit on a width change
+            if (!force && vw === fitW) return;
+            fitW = vw;
+            const frame = name.querySelector<HTMLElement>('.tt-frame');
+            if (frame) frame.style.display = 'none';
             name.style.fontSize = '100px';
             const w = name.scrollWidth;
-            const target = hero.clientWidth - (window.innerWidth < 768 ? 28 : 20);
+            const target = vw - (window.innerWidth < 768 ? 28 : 20);
             name.style.fontSize = Math.floor((100 * target) / w) + 'px';
+            if (frame) frame.style.display = '';
         };
 
         // live local time in the Philippines
@@ -51,7 +61,7 @@ export default function Hero() {
         let resizeT = 0;
         const onResize = () => {
             clearTimeout(resizeT);
-            resizeT = window.setTimeout(() => { fitName(); update(); }, 120);
+            resizeT = window.setTimeout(() => { fitName(false); update(); }, 120);
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize);

@@ -166,8 +166,8 @@ export default function TechText({ text }: { text: string }) {
             } else if (!drag && now - lastPointer > 1400) {
                 if (sweepPause > 0) sweepPause -= dt;
                 else {
-                    sweep += dt * 2.4;
-                    if (sweep >= n) { sweep = 0; sweepPause = 1.2; }
+                    sweep += dt * 1.1;
+                    if (sweep >= n) { sweep = 0; sweepPause = 2.2; }
                     active = Math.min(n - 1, Math.floor(sweep));
                 }
             } else if (now - lastPointer <= 1400) {
@@ -177,7 +177,7 @@ export default function TechText({ text }: { text: string }) {
             letters.forEach((l, i) => {
                 // fill ⇄ outline
                 const target = i === active ? 1 : 0;
-                l.k += (target - l.k) * Math.min(1, dt * 14);
+                l.k += (target - l.k) * Math.min(1, dt * 7);
                 // spring home
                 if (!(drag && drag.moved && drag.i === i)) {
                     l.vx += (-STIFF * l.x - DAMP * l.vx) * dt;
@@ -199,7 +199,7 @@ export default function TechText({ text }: { text: string }) {
             const a = letters[active];
             const t: Box = { x: a.box.x + a.x, y: a.box.y + a.y, w: a.box.w, h: a.box.h };
             if (!placed) { Object.assign(cur, t); placed = true; }
-            const e = Math.min(1, dt * 12);
+            const e = Math.min(1, dt * 6);
             cur.x += (t.x - cur.x) * e; cur.y += (t.y - cur.y) * e;
             cur.w += (t.w - cur.w) * e; cur.h += (t.h - cur.h) * e;
             const pad = Math.max(3, fs * 0.025);

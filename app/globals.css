@@ -2275,7 +2275,39 @@ main {
     }
 }
 
+/* phones: still lines, the whole layer drifts (GPU transform, no repaints) */
+.bgp-lite {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.bgp-lite path {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: .45;
+}
+
+.bgp-lite svg {
+    will-change: transform;
+    animation: bgp-drift 16s ease-in-out infinite alternate paused;
+}
+
+.bgp-lite svg + svg {
+    animation-direction: alternate-reverse;
+}
+
+.bgp-lite.bgp-run svg {
+    animation-play-state: running;
+}
+
+@keyframes bgp-drift {
+    from { transform: translate3d(-5%, 2%, 0) scale(1.12); }
+    to { transform: translate3d(5%, -2%, 0) scale(1.12); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .bgp svg { animation: none; }
+
     .bgp path {
         animation: none;
         stroke-dasharray: none;
